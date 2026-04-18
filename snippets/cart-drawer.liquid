@@ -499,7 +499,10 @@
         <!-- Subtotals -->
 
         <div class="cart-drawer__footer" {{ block.shopify_attributes }}>
-          {%- assign free_shipping_threshold = settings.free_shipping_threshold | times: 100 -%}
+          {%- assign gift_threshold = 999 | times: 100 -%}
+          {%- assign free_shipping_threshold = 1999 | times: 100 -%}
+          {%- assign discount_300_threshold = 2999 | times: 100 -%}
+          {%- assign discount_500_threshold = 3999 | times: 100 -%}
           {%- assign subtotal_price = 0 -%}
           {%- for item in cart.items -%}
             {%- assign item_total = item.original_price | times: item.quantity -%}
@@ -507,52 +510,50 @@
           {%- endfor -%}
           {%- assign cart_total = subtotal_price -%}
 
-          {%- assign promo_rules_raw = settings.promo_rules | default: '2200-100, 2999-300, 3999-500' -%}
-          {%- assign promo_rules = promo_rules_raw | split: ',' -%}
-
           {%- assign next_threshold = 0 -%}
           {%- assign remaining = 0 -%}
           {%- assign next_discount = 0 -%}
+          {%- assign next_reward = '' -%}
+          {%- assign total_discount = cart.total_discount | default: 0 -%}
+          {%- assign cart_currency_code = cart.currency.iso_code | default: localization.country.currency.iso_code -%}
 
           <div class="cart-promo-status" aria-label="购物车优惠门槛">
             <ul class="cart-promo-status__list">
-              {%- if free_shipping_threshold > 0 -%}
-                <li class="cart-promo-status__item{% if cart_total >= free_shipping_threshold %} is-complete{% endif %}">
-                  <span class="cart-promo-status__text">滿 {{ free_shipping_threshold | divided_by: 100 }} 免運費</span>
-                  <span class="cart-promo-status__icon{% if cart_total >= free_shipping_threshold %} is-complete{% endif %}"></span>
-                </li>
-              {%- endif -%}
-              {%- for rule in promo_rules -%}
-                {%- assign rule_parts = rule | strip | split: '-' -%}
-                {%- assign rule_threshold = rule_parts[0] | strip | times: 100 -%}
-                {%- assign rule_discount = rule_parts[1] | strip | times: 100 -%}
-                {%- if rule_threshold > 0 -%}
-                  <li class="cart-promo-status__item{% if cart_total >= rule_threshold %} is-complete{% endif %}">
-                    <span class="cart-promo-status__text">滿 {{ rule_threshold | divided_by: 100 }} 現折 {{ rule_discount | divided_by: 100 }}</span>
-                    <span class="cart-promo-status__icon{% if cart_total >= rule_threshold %} is-complete{% endif %}"></span>
-                  </li>
-                {%- endif -%}
-              {%- endfor -%}
+              <li class="cart-promo-status__item{% if cart_total >= gift_threshold %} is-complete{% endif %}">
+                <span class="cart-promo-status__text">滿 999 元即可獲贈精美禮品一份</span>
+                <span class="cart-promo-status__icon{% if cart_total >= gift_threshold %} is-complete{% endif %}"></span>
+              </li>
+              <li class="cart-promo-status__item{% if cart_total >= free_shipping_threshold %} is-complete{% endif %}">
+                <span class="cart-promo-status__text">滿 1999 免運費</span>
+                <span class="cart-promo-status__icon{% if cart_total >= free_shipping_threshold %} is-complete{% endif %}"></span>
+              </li>
+              <li class="cart-promo-status__item{% if cart_total >= discount_300_threshold %} is-complete{% endif %}">
+                <span class="cart-promo-status__text">滿 2999 現折 300</span>
+                <span class="cart-promo-status__icon{% if cart_total >= discount_300_threshold %} is-complete{% endif %}"></span>
+              </li>
+              <li class="cart-promo-status__item{% if cart_total >= discount_500_threshold %} is-complete{% endif %}">
+                <span class="cart-promo-status__text">滿 3999 現折 500</span>
+                <span class="cart-promo-status__icon{% if cart_total >= discount_500_threshold %} is-complete{% endif %}"></span>
+              </li>
             </ul>
 
             {%- liquid
-              if free_shipping_threshold > 0 and cart_total < free_shipping_threshold
+              if cart_total < gift_threshold
+                assign next_threshold = gift_threshold
+                assign remaining = gift_threshold | minus: cart_total
+                assign next_reward = 'gift'
+              elsif cart_total < free_shipping_threshold
                 assign next_threshold = free_shipping_threshold
                 assign remaining = free_shipping_threshold | minus: cart_total
-                assign next_discount = 0
-              else
-                for rule in promo_rules
-                  assign rule_parts = rule | strip | split: '-'
-                  assign rule_threshold = rule_parts[0] | strip | times: 100
-                  assign rule_discount = rule_parts[1] | strip | times: 100
-                  if rule_threshold > 0 and cart_total < rule_threshold
-                    if next_threshold == 0 or rule_threshold < next_threshold
-                      assign next_threshold = rule_threshold
-                      assign remaining = rule_threshold | minus: cart_total
-                      assign next_discount = rule_discount
-                    endif
-                  endif
-                endfor
+                assign next_reward = 'shipping'
+              elsif cart_total < discount_300_threshold
+                assign next_threshold = discount_300_threshold
+                assign remaining = discount_300_threshold | minus: cart_total
+                assign next_discount = 300 | times: 100
+              elsif cart_total < discount_500_threshold
+                assign next_threshold = discount_500_threshold
+                assign remaining = discount_500_threshold | minus: cart_total
+                assign next_discount = 500 | times: 100
               endif
             -%}
 
@@ -560,6 +561,8 @@
               {%- if next_threshold > 0 -%}
                 {%- if next_discount > 0 -%}
                   再消費<strong> {{ remaining | money_with_currency }}</strong>，即可享<strong> {{ next_discount | money_with_currency }}</strong>折扣
+                {%- elsif next_reward == 'gift' -%}
+                  再消費<strong> {{ remaining | money_with_currency }}</strong>，即可獲贈精美禮品一份
                 {%- else -%}
                   再消費<strong> {{ remaining | money_with_currency }}</strong>，即可享免運費
                 {%- endif -%}
@@ -569,30 +572,61 @@
             </p>
           </div>
 
-          <div>
+          <div class="cart-payment-summary" role="status" aria-label="購物車金額合計">
+            <div class="cart-payment-summary__row">
+              <span class="cart-payment-summary__label">小計・{{ cart.item_count }} 個品項</span>
+              <span class="cart-payment-summary__value">{{ cart_total | money }}</span>
+            </div>
+            {%- if total_discount > 0 -%}
+              <div class="cart-payment-summary__heading">訂單折扣</div>
+            {%- endif -%}
             {%- if cart.cart_level_discount_applications.size > 0 -%}
-              <ul class="discounts list-unstyled" role="list" aria-label="{{ 'customer.order.discount' | t }}">
+              <div class="cart-payment-summary__discount-list" aria-label="{{ 'customer.order.discount' | t }}">
                 {%- for discount in cart.cart_level_discount_applications -%}
-                  <li class="discounts__discount discounts__discount--end">
-                    {{- 'icon-discount.svg' | inline_asset_content -}}
-                    {{ discount.title | escape }}
-                    (-{{ discount.total_allocated_amount | money }})
-                  </li>
+                  <div class="cart-payment-summary__discount-item">
+                    <span class="cart-payment-summary__discount-title">
+                      {{- 'icon-discount.svg' | inline_asset_content -}}
+                      {{ discount.title | escape }}
+                    </span>
+                    <span>-{{ discount.total_allocated_amount | money }}</span>
+                  </div>
                 {%- endfor -%}
-              </ul>
+              </div>
+            {%- elsif total_discount > 0 -%}
+              <div class="cart-payment-summary__discount-list">
+                <div class="cart-payment-summary__discount-item">
+                  <span class="cart-payment-summary__discount-title">
+                    {{- 'icon-discount.svg' | inline_asset_content -}}
+                    訂單折扣
+                  </span>
+                  <span>-{{ total_discount | money }}</span>
+                </div>
+              </div>
             {%- endif -%}
-            {%- if free_shipping_threshold > 0 and cart_total >= free_shipping_threshold -%}
-              <ul class="discounts list-unstyled" role="list">
-                <li class="discounts__discount discounts__discount--end">
-                  已達免運費條件
-                </li>
-              </ul>
+            <div class="cart-payment-summary__row">
+              <span class="cart-payment-summary__label">運送</span>
+              <span class="cart-payment-summary__value">
+                {%- if cart_total >= free_shipping_threshold -%}
+                  免費
+                {%- else -%}
+                  結帳時計算
+                {%- endif -%}
+              </span>
+            </div>
+            <div class="cart-payment-summary__row cart-payment-summary__row--total">
+              <span class="cart-payment-summary__label">總計</span>
+              <span class="cart-payment-summary__value">
+                <span class="cart-payment-summary__currency">{{ cart_currency_code }}</span>
+                {{ cart.total_price | money }}
+              </span>
+            </div>
+            {%- if total_discount > 0 -%}
+              <div class="cart-payment-summary__savings">
+                {{- 'icon-discount.svg' | inline_asset_content -}}
+                <span>總節省金額</span>
+                <strong>{{ total_discount | money }}</strong>
+              </div>
             {%- endif -%}
-          </div>
-
-          <div class="totals" role="status">
-            <h2 class="totals__total">{{ 'sections.cart.estimated_total' | t }}</h2>
-            <p class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
           </div>
 
           {% comment %} <small class="tax-note caption-large rte">

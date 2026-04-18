@@ -19,7 +19,7 @@
 /* Desktop: 6 columns */
 .cc-blog-grid__grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 22px;
   align-items: start;
 }

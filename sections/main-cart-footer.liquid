@@ -85,6 +85,104 @@
     font-weight: 600;
   }
 
+  #main-cart-footer .cart-payment-summary {
+    display: grid;
+    gap: 1rem;
+    margin: 1.2rem 0 1.6rem;
+    color: #222;
+    font-size: 1.5rem;
+    line-height: 1.35;
+  }
+
+  #main-cart-footer .cart-payment-summary__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  #main-cart-footer .cart-payment-summary__label {
+    color: #333;
+  }
+
+  #main-cart-footer .cart-payment-summary__value {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  #main-cart-footer .cart-payment-summary__heading {
+    margin-top: 0.2rem;
+    color: #222;
+    font-weight: 500;
+  }
+
+  #main-cart-footer .cart-payment-summary__discount-list {
+    display: grid;
+    gap: 0.4rem;
+    margin: -0.2rem 0 0;
+  }
+
+  #main-cart-footer .cart-payment-summary__discount-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: #666;
+  }
+
+  #main-cart-footer .cart-payment-summary__discount-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  #main-cart-footer .cart-payment-summary__discount-title .icon-discount {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  #main-cart-footer .cart-payment-summary__row--total {
+    align-items: baseline;
+    /* margin-top: 1.2rem; */
+  }
+
+  #main-cart-footer .cart-payment-summary__row--total .cart-payment-summary__label {
+    font-size: 1.9rem;
+    font-weight: 700;
+  }
+
+  #main-cart-footer .cart-payment-summary__row--total .cart-payment-summary__value {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    color: #111;
+    font-size: 1.9rem;
+    font-weight: 700;
+  }
+
+  #main-cart-footer .cart-payment-summary__currency {
+    color: #777;
+    font-size: 1.2rem;
+    font-weight: 400;
+  }
+
+  #main-cart-footer .cart-payment-summary__savings {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #111;
+    font-weight: 700;
+  }
+
+  #main-cart-footer .cart-payment-summary__savings .icon-discount {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  #main-cart-footer .cart-payment-summary__savings strong {
+    font-weight: 700;
+  }
+
   @media screen and (min-width: 990px) {
     #main-cart-footer .cart-free-shipping {
       padding: 1.6rem 1.4rem;
@@ -195,54 +293,56 @@
                       assign subtotal_price = subtotal_price | plus: item_total
                     endfor
                     assign cart_total_cents = subtotal_price
-                    assign free_shipping_threshold = settings.free_shipping_threshold | times: 100
-                    assign promo_rules_raw = settings.promo_rules | default: '2200-100, 2999-300, 3999-500'
-                    assign promo_rules = promo_rules_raw | split: ','
+                    assign gift_threshold = 999 | times: 100
+                    assign free_shipping_threshold = 1999 | times: 100
+                    assign discount_300_threshold = 2999 | times: 100
+                    assign discount_500_threshold = 3999 | times: 100
                     
                     assign next_threshold = 0
                     assign remaining_cents = 0
                     assign next_discount_cents = 0
+                    assign next_reward = ''
+                    assign total_discount_cents = cart.total_discount | default: 0
+                    assign cart_currency_code = cart.currency.iso_code | default: localization.country.currency.iso_code
                   -%}
 
                   <div class="cart-promo-status" aria-label="购物车优惠门槛">
                     <ul class="cart-promo-status__list">
-                      {%- if free_shipping_threshold > 0 -%}
-                        <li class="cart-promo-status__item{% if cart_total_cents >= free_shipping_threshold %} is-complete{% endif %}">
-                          <span class="cart-promo-status__text">滿 {{ free_shipping_threshold | divided_by: 100 }} 免運費</span>
-                          <span class="cart-promo-status__icon{% if cart_total_cents >= free_shipping_threshold %} is-complete{% endif %}"></span>
-                        </li>
-                      {%- endif -%}
-                      {%- for rule in promo_rules -%}
-                        {%- assign rule_parts = rule | strip | split: '-' -%}
-                        {%- assign rule_threshold = rule_parts[0] | strip | times: 100 -%}
-                        {%- assign rule_discount = rule_parts[1] | strip | times: 100 -%}
-                        {%- if rule_threshold > 0 -%}
-                          <li class="cart-promo-status__item{% if cart_total_cents >= rule_threshold %} is-complete{% endif %}">
-                            <span class="cart-promo-status__text">滿 {{ rule_threshold | divided_by: 100 }} 現折 {{ rule_discount | divided_by: 100 }}</span>
-                            <span class="cart-promo-status__icon{% if cart_total_cents >= rule_threshold %} is-complete{% endif %}"></span>
-                          </li>
-                        {%- endif -%}
-                      {%- endfor -%}
+                      <li class="cart-promo-status__item{% if cart_total_cents >= gift_threshold %} is-complete{% endif %}">
+                        <span class="cart-promo-status__text">滿 999 元即可獲贈精美禮品一份</span>
+                        <span class="cart-promo-status__icon{% if cart_total_cents >= gift_threshold %} is-complete{% endif %}"></span>
+                      </li>
+                      <li class="cart-promo-status__item{% if cart_total_cents >= free_shipping_threshold %} is-complete{% endif %}">
+                        <span class="cart-promo-status__text">滿 1999 免運費</span>
+                        <span class="cart-promo-status__icon{% if cart_total_cents >= free_shipping_threshold %} is-complete{% endif %}"></span>
+                      </li>
+                      <li class="cart-promo-status__item{% if cart_total_cents >= discount_300_threshold %} is-complete{% endif %}">
+                        <span class="cart-promo-status__text">滿 2999 現折 300</span>
+                        <span class="cart-promo-status__icon{% if cart_total_cents >= discount_300_threshold %} is-complete{% endif %}"></span>
+                      </li>
+                      <li class="cart-promo-status__item{% if cart_total_cents >= discount_500_threshold %} is-complete{% endif %}">
+                        <span class="cart-promo-status__text">滿 3999 現折 500</span>
+                        <span class="cart-promo-status__icon{% if cart_total_cents >= discount_500_threshold %} is-complete{% endif %}"></span>
+                      </li>
                     </ul>
 
                     {%- liquid
-                      if free_shipping_threshold > 0 and cart_total_cents < free_shipping_threshold
+                      if cart_total_cents < gift_threshold
+                        assign next_threshold = gift_threshold
+                        assign remaining_cents = gift_threshold | minus: cart_total_cents
+                        assign next_reward = 'gift'
+                      elsif cart_total_cents < free_shipping_threshold
                         assign next_threshold = free_shipping_threshold
                         assign remaining_cents = free_shipping_threshold | minus: cart_total_cents
-                        assign next_discount_cents = 0
-                      else
-                        for rule in promo_rules
-                          assign rule_parts = rule | strip | split: '-'
-                          assign rule_threshold = rule_parts[0] | strip | times: 100
-                          assign rule_discount = rule_parts[1] | strip | times: 100
-                          if rule_threshold > 0 and cart_total_cents < rule_threshold
-                            if next_threshold == 0 or rule_threshold < next_threshold
-                              assign next_threshold = rule_threshold
-                              assign remaining_cents = rule_threshold | minus: cart_total_cents
-                              assign next_discount_cents = rule_discount
-                            endif
-                          endif
-                        endfor
+                        assign next_reward = 'shipping'
+                      elsif cart_total_cents < discount_300_threshold
+                        assign next_threshold = discount_300_threshold
+                        assign remaining_cents = discount_300_threshold | minus: cart_total_cents
+                        assign next_discount_cents = 300 | times: 100
+                      elsif cart_total_cents < discount_500_threshold
+                        assign next_threshold = discount_500_threshold
+                        assign remaining_cents = discount_500_threshold | minus: cart_total_cents
+                        assign next_discount_cents = 500 | times: 100
                       endif
                     -%}
 
@@ -250,6 +350,8 @@
                       {%- if next_threshold > 0 -%}
                         {%- if next_discount_cents > 0 -%}
                           再消費<strong> {{ remaining_cents | money_with_currency }}</strong>，即可享<strong> {{ next_discount_cents | money_with_currency }}</strong>折扣
+                        {%- elsif next_reward == 'gift' -%}
+                          再消費<strong> {{ remaining_cents | money_with_currency }}</strong>，即可獲贈精美禮品一份
                         {%- else -%}
                           再消費<strong> {{ remaining_cents | money_with_currency }}</strong>，即可享免運費
                         {%- endif -%}
@@ -260,30 +362,61 @@
                   </div>
                 {%- endif -%}
 
-                <div>
+                <div class="cart-payment-summary" role="status" aria-label="購物車金額合計">
+                  <div class="cart-payment-summary__row">
+                    <span class="cart-payment-summary__label">小計・{{ cart.item_count }} 個品項</span>
+                    <span class="cart-payment-summary__value">{{ cart_total_cents | money }}</span>
+                  </div>
+                  {%- if total_discount_cents > 0 -%}
+                    <div class="cart-payment-summary__heading">訂單折扣</div>
+                  {%- endif -%}
                   {%- if cart.cart_level_discount_applications.size > 0 -%}
-                    <ul class="discounts list-unstyled" role="list" aria-label="{{ 'customer.order.discount' | t }}">
+                    <div class="cart-payment-summary__discount-list" aria-label="{{ 'customer.order.discount' | t }}">
                       {%- for discount in cart.cart_level_discount_applications -%}
-                        <li class="discounts__discount discounts__discount--position">
-                          {{- 'icon-discount.svg' | inline_asset_content -}}
-                          {{ discount.title | escape }}
-                          (-{{ discount.total_allocated_amount | money }})
-                        </li>
+                        <div class="cart-payment-summary__discount-item">
+                          <span class="cart-payment-summary__discount-title">
+                            {{- 'icon-discount.svg' | inline_asset_content -}}
+                            {{ discount.title | escape }}
+                          </span>
+                          <span>-{{ discount.total_allocated_amount | money }}</span>
+                        </div>
                       {%- endfor -%}
-                    </ul>
+                    </div>
+                  {%- elsif total_discount_cents > 0 -%}
+                    <div class="cart-payment-summary__discount-list">
+                      <div class="cart-payment-summary__discount-item">
+                        <span class="cart-payment-summary__discount-title">
+                          {{- 'icon-discount.svg' | inline_asset_content -}}
+                          訂單折扣
+                        </span>
+                        <span>-{{ total_discount_cents | money }}</span>
+                      </div>
+                    </div>
                   {%- endif -%}
-                  {%- if section.settings.enable_free_shipping_calculator and free_shipping_threshold > 0 and cart_total_cents >= free_shipping_threshold -%}
-                    <ul class="discounts list-unstyled" role="list">
-                      <li class="discounts__discount discounts__discount--position">
-                        已達免運費條件
-                      </li>
-                    </ul>
+                  <div class="cart-payment-summary__row">
+                    <span class="cart-payment-summary__label">運送</span>
+                    <span class="cart-payment-summary__value">
+                      {%- if cart_total_cents >= free_shipping_threshold -%}
+                        免費
+                      {%- else -%}
+                        結帳時計算
+                      {%- endif -%}
+                    </span>
+                  </div>
+                  <div class="cart-payment-summary__row cart-payment-summary__row--total">
+                    <span class="cart-payment-summary__label">總計</span>
+                    <span class="cart-payment-summary__value">
+                      <span class="cart-payment-summary__currency">{{ cart_currency_code }}</span>
+                      {{ cart.total_price | money }}
+                    </span>
+                  </div>
+                  {%- if total_discount_cents > 0 -%}
+                    <div class="cart-payment-summary__savings">
+                      {{- 'icon-discount.svg' | inline_asset_content -}}
+                      <span>總節省金額</span>
+                      <strong>{{ total_discount_cents | money }}</strong>
+                    </div>
                   {%- endif -%}
-                </div>
-
-                <div class="totals">
-                  <h2 class="totals__total">{{ 'sections.cart.estimated_total' | t }}</h2>
-                  <p class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
                 </div>
 
                 {% comment %} <small class="tax-note caption-large rte">

@@ -62,7 +62,7 @@
   }
 
   .coca-product__nav-container {
-    margin: 20px 0 0;
+    margin: 40px 0 0;
     background: #fff;
   }
 
@@ -102,7 +102,7 @@
 
   @media screen and (max-width: 749px) {
     .coca-product__nav-container {
-      margin-top: 20px;
+      margin-top: 40px;
     }
 
     .coca-product__nav-container.sticky-nav {
@@ -138,6 +138,13 @@
     flex-direction: column;
     /* gap: 20px; */
     /* margin-top: 20px; */
+  }
+
+  @media screen and (min-width: 750px) {
+    .coca-product__nav-container,
+    .coca-product__all-images {
+      display: none;
+    }
   }
 
   .coca-product__details-desktop-anchor,
@@ -807,10 +814,10 @@
       }
 
       const rect = actionsShell.getBoundingClientRect();
-      const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+      const hasScrolledPastActions = rect.bottom <= 0;
 
-      actionsShell.classList.toggle('is-fixed-bottom', !isVisible);
-      document.body.classList.toggle('coca-product-actions-fixed', !isVisible);
+      actionsShell.classList.toggle('is-fixed-bottom', hasScrolledPastActions);
+      document.body.classList.toggle('coca-product-actions-fixed', hasScrolledPastActions);
     };
 
     syncActionsHeight();
