@@ -505,7 +505,81 @@ cart-drawer-items {
 }
 
 .cart-drawer .cart__checkout-button {
+  width: 100%;
   max-width: none;
+  margin-inline: auto;
+}
+
+.cart-drawer .cart-item__price-stack {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.8rem;
+}
+
+.cart-drawer .cart-item__price-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+.cart-drawer .cart-item__price-label {
+  min-width: 4.2rem;
+  color: #666;
+}
+
+.cart-drawer .cart-item__price-value {
+  color: #111;
+}
+
+.cart-drawer .cart-item__price-value--compare {
+  color: #888;
+  text-decoration: line-through;
+}
+
+.cart-drawer .cart-item__price-line--paid .cart-item__price-value--paid {
+  font-weight: 700;
+}
+
+.cart-drawer .cart-payment-summary__value--negative {
+  color: #c62828;
+}
+
+.drawer__footer .cart__ctas {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.drawer__footer .cart__checkout-ctas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.drawer__footer .cart__checkout-ctas > .cart__checkout-button {
+  width: calc(100% - 4.8rem);
+}
+
+.drawer__footer .cart__ctas > .gfgPageWrapper,
+.drawer__footer .cart__ctas > .gfgCartPageWrapperV2,
+.drawer__footer .cart__ctas > .gfgUnifiedDiscountWrapper,
+.drawer__footer .cart__checkout-ctas > .gfgPageWrapper,
+.drawer__footer .cart__checkout-ctas > .gfgCartPageWrapperV2,
+.drawer__footer .cart__checkout-ctas > .gfgUnifiedDiscountWrapper {
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 0;
+}
+
+.drawer__footer :is([id*='kite' i], [class*='kite' i], [data-app*='kite' i], [data-app-name*='kite' i]) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
 }
 
 .drawer__footer .cart__dynamic-checkout-buttons {
