@@ -156,43 +156,6 @@ cart-items {
   width: 100%;
 }
 
-.cart-item__price-stack {
-  display: grid;
-  gap: 0.4rem;
-  margin-top: 0.8rem;
-}
-
-.cart-item__price-line {
-  display: flex;
-  align-items: baseline;
-  gap: 0.8rem;
-  flex-wrap: wrap;
-  font-size: 1.3rem;
-  line-height: 1.4;
-}
-
-.cart-item__price-label {
-  min-width: 4.8rem;
-  color: #666;
-}
-
-.cart-item__price-value {
-  color: #111;
-}
-
-.cart-item__price-value--compare {
-  color: #888;
-  text-decoration: line-through;
-}
-
-.cart-item__price-line--paid .cart-item__price-value--paid {
-  font-weight: 700;
-}
-
-.cart-payment-summary__value--negative {
-  color: #c62828;
-}
-
 .cart__ctas > * + * {
   margin-top: 1rem;
 }
@@ -248,6 +211,20 @@ cart-items {
 
 .cart__checkout-ctas > .cart__checkout-button {
   width: calc(100% - 4.8rem);
+}
+
+.cart-kite-gift-slot {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 1.6rem;
+}
+
+.cart-kite-gift-slot > .gfgPageWrapper,
+.cart-kite-gift-slot > .gfgCartPageWrapperV2,
+.cart-kite-gift-slot > .gfgUnifiedDiscountWrapper {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
 }
 
 .cart__ctas > .gfgPageWrapper,
