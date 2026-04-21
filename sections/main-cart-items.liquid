@@ -48,12 +48,12 @@
         {%- endif -%}
       </a>
 
-      {%- if shop.customer_accounts_enabled and customer == null -%}
+      {% comment %} {%- if shop.customer_accounts_enabled and customer == null -%}
         <h2 class="cart__login-title">{{ 'sections.cart.login.title' | t }}</h2>
         <p class="cart__login-paragraph">
           {{ 'sections.cart.login.paragraph_html' | t: link: routes.account_login_url }}
         </p>
-      {%- endif -%}
+      {%- endif -%} {% endcomment %}
     </div>
 
     <form action="{{ routes.cart_url }}" class="cart__contents critical-hidden" method="post" id="cart">
@@ -108,7 +108,7 @@
                       {% if item.image %}
                         {% comment %} Leave empty space due to a:empty CSS display: none rule {% endcomment %}
                         {%- unless is_free_gift_item -%}
-                          <a href="{{ item.url }}" class="cart-item__link" aria-hidden="true" tabindex="-1">
+                          <a href="{{ item.url }}" class="cart-item__link" tabindex="-1" aria-hidden="true"> </a>
                         {%- endunless -%}
                         <div class="cart-item__image-container gradient {% if item.parent_relationship.parent == null %}global-media-settings{% endif %}">
                           <img
@@ -120,9 +120,6 @@
                             height="{{ 150 | divided_by: item.image.aspect_ratio | ceil }}"
                           >
                         </div>
-                        {%- unless is_free_gift_item -%}
-                          </a>
-                        {%- endunless -%}
                       {% endif %}
                     </td>
 

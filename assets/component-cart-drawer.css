@@ -468,13 +468,10 @@ cart-drawer-items {
   text-align: left;
 }
 
-/* .cart-promo-status {
+.cart-promo-status {
   margin: 0 0 1.2rem;
   padding: 1.2rem 1rem;
-  border: 1px solid #e2e2e2;
-  border-radius: 0.8rem;
-  background: #f8f8f8;
-} */
+}
 
 .cart-promo-status__list {
   margin: 0;

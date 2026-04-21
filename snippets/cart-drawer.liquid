@@ -46,12 +46,12 @@
                 {{ 'general.continue_shopping' | t }}
               </a>
 
-              {%- if shop.customer_accounts_enabled and customer == null -%}
+              {% comment %} {%- if shop.customer_accounts_enabled and customer == null -%}
                 <p class="cart__login-title h3">{{ 'sections.cart.login.title' | t }}</p>
                 <p class="cart__login-paragraph">
                   {{ 'sections.cart.login.paragraph_html' | t: link: routes.account_login_url }}
                 </p>
-              {%- endif -%}
+              {%- endif -%} {% endcomment %}
             </div>
           </div>
           {%- if settings.cart_drawer_collection != blank -%}
@@ -643,7 +643,7 @@
             {%- if displayed_savings_total > 0 -%}
               <div class="cart-payment-summary__savings">
                 {{- 'icon-discount.svg' | inline_asset_content -}}
-                <span>總節省金額</span>
+                <span>總計節省金額</span>
                 <strong>{{ displayed_savings_total | money }}</strong>
               </div>
             {%- endif -%}

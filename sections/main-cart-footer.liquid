@@ -1,4 +1,4 @@
-﻿{{ 'component-cart.css' | asset_url | stylesheet_tag }}
+{{ 'component-cart.css' | asset_url | stylesheet_tag }}
 {{ 'component-totals.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 {{ 'card-product-coca.css' | asset_url | stylesheet_tag }}
@@ -601,7 +601,7 @@
                   {%- if displayed_savings_total_cents > 0 -%}
                     <div class="cart-payment-summary__savings">
                       {{- 'icon-discount.svg' | inline_asset_content -}}
-                      <span>總節省金額</span>
+                      <span>總計節省金額</span>
                       <strong>{{ displayed_savings_total_cents | money }}</strong>
                     </div>
                   {%- endif -%}
