@@ -123,9 +123,14 @@
                       {%- if item.original_line_price > 0 and item.final_line_price == 0 -%}
                         {%- assign is_free_gift_item = true -%}
                       {%- endif -%}
+                      {%- assign item_compare_price = item.variant.compare_at_price | default: item.variant.price | default: item.original_price -%}
+                      {%- if item_compare_price < item.variant.price -%}
+                        {%- assign item_compare_price = item.variant.price -%}
+                      {%- endif -%}
+                      {%- assign item_compare_line_price = item_compare_price | times: item.quantity -%}
                       <tr
                         id="CartDrawer-Item-{{ item.index | plus: 1 }}"
-                        class="cart-item{% if item.parent_relationship.parent != null %} cart-item__nested-line{% endif %}"
+                        class="cart-item{% if item.parent_relationship.parent != null %} cart-item__nested-line{% endif %}{% if is_free_gift_item %} cart-item--free-gift{% endif %}"
                         role="row"
                         {% if item.parent_relationship.parent != null %}
                           aria-label="{{- 'products.product.nested_label' | t: title: item.product.title, parent_title: item.parent_relationship.parent.title | escape -}}"
@@ -157,32 +162,24 @@
                             <p class="caption-with-letter-spacing light">{{ item.product.vendor }}</p>
                           {%- endif -%}
 
-                          {%- if is_free_gift_item -%}
-                            <span class="cart-item__name h4 break">{{ item.product.title | escape }}</span>
-                          {%- else -%}
-                            <a href="{{ item.url }}" class="cart-item__name h4 break">
-                              {{- item.product.title | escape -}}
-                            </a>
-                          {%- endif -%}
-
-                          {%- if item.original_price != item.final_price -%}
+                          {%- if item_compare_line_price != item.final_line_price -%}
                             <div class="cart-item__discounted-prices">
                               <span class="visually-hidden">
                                 {{ 'products.product.price.regular_price' | t }}
                               </span>
                               <s class="cart-item__old-price product-option">
-                                {{- item.original_price | money -}}
+                                {{- item_compare_line_price | money -}}
                               </s>
                               <span class="visually-hidden">
                                 {{ 'products.product.price.sale_price' | t }}
                               </span>
                               <strong class="cart-item__final-price product-option">
-                                {{ item.final_price | money }}
+                                {{ item.final_line_price | money }}
                               </strong>
                             </div>
                           {%- else -%}
                             <div class="product-option">
-                              {{ item.original_price | money }}
+                              {{ item_compare_line_price | money }}
                             </div>
                           {%- endif -%}
 
@@ -247,13 +244,13 @@
                         <td class="cart-item__totals right" role="cell" headers="CartDrawer-ColumnTotal">
                           {%- render 'loading-spinner' -%}
                           <div class="cart-item__price-wrapper">
-                            {%- if item.original_line_price != item.final_line_price -%}
+                            {%- if item_compare_line_price != item.final_line_price -%}
                               <div class="cart-item__discounted-prices">
                                 <span class="visually-hidden">
                                   {{ 'products.product.price.regular_price' | t }}
                                 </span>
                                 <s class="cart-item__old-price price price--end">
-                                  {{ item.original_line_price | money }}
+                                  {{ item_compare_line_price | money }}
                                 </s>
                                 <span class="visually-hidden">
                                   {{ 'products.product.price.sale_price' | t }}
@@ -264,7 +261,7 @@
                               </div>
                             {%- else -%}
                               <span class="price price--end">
-                                {{ item.original_line_price | money }}
+                                {{ item_compare_line_price | money }}
                               </span>
                             {%- endif -%}
 
@@ -544,25 +541,35 @@
           {%- assign cart_currency_code = cart.currency.iso_code | default: localization.country.currency.iso_code -%}
 
           {%- liquid
-            assign achieved_promo_text = ''
+            assign highest_discount_promo_text = ''
             if promo_eligible_total >= discount_500_threshold
-              assign achieved_promo_text = '滿 3999 現折 500'
+              assign highest_discount_promo_text = '滿 3999 現折 500'
             elsif promo_eligible_total >= discount_300_threshold
-              assign achieved_promo_text = '滿 2999 現折 300'
-            elsif promo_eligible_total >= free_shipping_threshold
-              assign achieved_promo_text = '滿 1999 免運費'
-            elsif promo_eligible_total >= gift_threshold
-              assign achieved_promo_text = '滿 999 元即可獲贈精美禮品一份'
+              assign highest_discount_promo_text = '滿 2999 現折 300'
             endif
           -%}
 
-          {%- if achieved_promo_text != blank -%}
+          {%- if promo_eligible_total >= gift_threshold or promo_eligible_total >= free_shipping_threshold or highest_discount_promo_text != blank -%}
             <div class="cart-promo-status" aria-label="购物车优惠门槛">
               <ul class="cart-promo-status__list">
-                <li class="cart-promo-status__item is-complete">
-                  <span class="cart-promo-status__text">{{ achieved_promo_text }}</span>
-                  <span class="cart-promo-status__icon is-complete"></span>
-                </li>
+                {%- if promo_eligible_total >= gift_threshold -%}
+                  <li class="cart-promo-status__item is-complete">
+                    <span class="cart-promo-status__text">滿 999 元即可獲贈精美禮品一份</span>
+                    <span class="cart-promo-status__icon is-complete"></span>
+                  </li>
+                {%- endif -%}
+                {%- if promo_eligible_total >= free_shipping_threshold -%}
+                  <li class="cart-promo-status__item is-complete">
+                    <span class="cart-promo-status__text">滿 1999 免運費</span>
+                    <span class="cart-promo-status__icon is-complete"></span>
+                  </li>
+                {%- endif -%}
+                {%- if highest_discount_promo_text != blank -%}
+                  <li class="cart-promo-status__item is-complete">
+                    <span class="cart-promo-status__text">{{ highest_discount_promo_text }}</span>
+                    <span class="cart-promo-status__icon is-complete"></span>
+                  </li>
+                {%- endif -%}
               </ul>
             </div>
           {%- endif -%}
@@ -577,10 +584,10 @@
               <div class="cart-payment-summary__discount-list">
                 <div class="cart-payment-summary__discount-item">
                   <span class="cart-payment-summary__discount-title">
-                    {{- 'icon-discount.svg' | inline_asset_content -}}
+                    <span class="cart-payment-summary__discounticon">{{- 'icon-discount.svg' | inline_asset_content -}}</span>
                     商品折扣
                   </span>
-                  <span>-{{ product_discount_total | money }}</span>
+                  <span class="cart-payment-summary__discount-value">-{{ product_discount_total | money }}</span>
                 </div>
               </div>
             {%- endif -%}
@@ -596,10 +603,10 @@
                 {%- for discount in cart.cart_level_discount_applications -%}
                   <div class="cart-payment-summary__discount-item">
                     <span class="cart-payment-summary__discount-title">
-                      {{- 'icon-discount.svg' | inline_asset_content -}}
+                      <span class="cart-payment-summary__discounticon">{{- 'icon-discount.svg' | inline_asset_content -}}</span>
                       {{ discount.title | escape }}
                     </span>
-                    <span>-{{ discount.total_allocated_amount | money }}</span>
+                    <span class="cart-payment-summary__discount-value">-{{ discount.total_allocated_amount | money }}</span>
                   </div>
                 {%- endfor -%}
               </div>
@@ -607,10 +614,10 @@
               <div class="cart-payment-summary__discount-list">
                 <div class="cart-payment-summary__discount-item">
                   <span class="cart-payment-summary__discount-title">
-                    {{- 'icon-discount.svg' | inline_asset_content -}}
+                    <span class="cart-payment-summary__discounticon">{{- 'icon-discount.svg' | inline_asset_content -}}</span>
                     訂單折扣
                   </span>
-                  <span>-{{ cart_level_discount_total | money }}</span>
+                  <span class="cart-payment-summary__discount-value">-{{ cart_level_discount_total | money }}</span>
                 </div>
               </div>
             {%- endif -%}
@@ -624,6 +631,8 @@
                 {%- endif -%}
               </span>
             </div>
+          </div>
+          <div class="cart-payment-total">
             <div class="cart-payment-summary__row cart-payment-summary__row--total">
               <span class="cart-payment-summary__label">總計</span>
               <span class="cart-payment-summary__value">
@@ -709,6 +718,8 @@
     window.cocaKiteGiftRelocatorInitialized = true;
 
     const widgetSelector = '.gfgPageWrapper, .gfgCartPageWrapperV2';
+    let moveScheduled = false;
+    let isMovingWidgets = false;
 
     const findGiftSlot = (source) => {
       const drawer = source.closest('cart-drawer');
@@ -720,20 +731,66 @@
       return document.querySelector('cart-items [data-kite-gift-slot]');
     };
 
+    const hasSelectedFreeGift = (source) => {
+      const drawer = source.closest('cart-drawer');
+
+      if (drawer) {
+        return drawer.querySelector('.cart-item--free-gift') !== null;
+      }
+
+      const cartItems = document.querySelector('cart-items');
+      return cartItems ? cartItems.querySelector('.cart-item--free-gift') !== null : false;
+    };
+
     const moveWidgets = () => {
+      if (isMovingWidgets) return;
+      isMovingWidgets = true;
+
       document.querySelectorAll('.cart__checkout-ctas, .cart__ctas--app').forEach((source) => {
         const giftSlot = findGiftSlot(source);
         if (!giftSlot) return;
 
+        giftSlot.hidden = hasSelectedFreeGift(source);
+
         source.querySelectorAll(`:scope > ${widgetSelector}`).forEach((widget) => {
+          if (widget.parentElement === giftSlot) return;
           giftSlot.appendChild(widget);
         });
       });
+
+      isMovingWidgets = false;
     };
 
-    moveWidgets();
+    const scheduleMoveWidgets = () => {
+      if (moveScheduled) return;
+      moveScheduled = true;
 
-    const observer = new MutationObserver(moveWidgets);
+      requestAnimationFrame(() => {
+        moveScheduled = false;
+        moveWidgets();
+      });
+    };
+
+    scheduleMoveWidgets();
+
+    const observer = new MutationObserver((mutations) => {
+      if (
+        mutations.some((mutation) =>
+          [...mutation.addedNodes, ...mutation.removedNodes].some((node) => {
+            if (!(node instanceof Element)) return false;
+            return (
+              node.matches?.(widgetSelector) ||
+              node.querySelector?.(widgetSelector) ||
+              node.matches?.('[data-kite-gift-slot], .cart__checkout-ctas, .cart__ctas--app') ||
+              node.querySelector?.('[data-kite-gift-slot], .cart__checkout-ctas, .cart__ctas--app')
+            );
+          })
+        )
+      ) {
+        scheduleMoveWidgets();
+      }
+    });
+
     observer.observe(document.body, { childList: true, subtree: true });
   })();
 </script>

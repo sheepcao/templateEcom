@@ -92,8 +92,13 @@
                   {%- if item.original_line_price > 0 and item.final_line_price == 0 -%}
                     {%- assign is_free_gift_item = true -%}
                   {%- endif -%}
+                  {%- assign item_compare_price = item.variant.compare_at_price | default: item.variant.price | default: item.original_price -%}
+                  {%- if item_compare_price < item.variant.price -%}
+                    {%- assign item_compare_price = item.variant.price -%}
+                  {%- endif -%}
+                  {%- assign item_compare_line_price = item_compare_price | times: item.quantity -%}
                   <tr
-                    class="cart-item {% if item.parent_relationship.parent != null %}cart-item__nested-line{% endif %}"
+                    class="cart-item {% if item.parent_relationship.parent != null %}cart-item__nested-line{% endif %}{% if is_free_gift_item %} cart-item--free-gift{% endif %}"
                     id="CartItem-{{ item.index | plus: 1 }}"
                     {% if item.parent_relationship.parent != null %}
                       aria-label="{{- 'products.product.nested_label' | t: title: item.product.title, parent_title: item.parent_relationship.parent.title | escape -}}"
@@ -103,7 +108,7 @@
                       {% if item.image %}
                         {% comment %} Leave empty space due to a:empty CSS display: none rule {% endcomment %}
                         {%- unless is_free_gift_item -%}
-                          <a href="{{ item.url }}" class="cart-item__link" aria-hidden="true" tabindex="-1"> </a>
+                          <a href="{{ item.url }}" class="cart-item__link" aria-hidden="true" tabindex="-1">
                         {%- endunless -%}
                         <div class="cart-item__image-container gradient {% if item.parent_relationship.parent == null %}global-media-settings{% endif %}">
                           <img
@@ -115,6 +120,9 @@
                             height="{{ 150 | divided_by: item.image.aspect_ratio | ceil }}"
                           >
                         </div>
+                        {%- unless is_free_gift_item -%}
+                          </a>
+                        {%- endunless -%}
                       {% endif %}
                     </td>
 
@@ -123,30 +131,24 @@
                         <p class="caption-with-letter-spacing">{{ item.product.vendor }}</p>
                       {%- endif -%}
 
-                      {%- if is_free_gift_item -%}
-                        <span class="cart-item__name h4 break">{{ item.product.title | escape }}</span>
-                      {%- else -%}
-                        <a href="{{ item.url }}" class="cart-item__name h4 break">{{ item.product.title | escape }}</a>
-                      {%- endif -%}
-
-                      {%- if item.original_price != item.final_price -%}
+                      {%- if item_compare_line_price != item.final_line_price -%}
                         <div class="cart-item__discounted-prices">
                           <span class="visually-hidden">
                             {{ 'products.product.price.regular_price' | t }}
                           </span>
                           <s class="cart-item__old-price product-option">
-                            {{- item.original_price | money -}}
+                            {{- item_compare_line_price | money -}}
                           </s>
                           <span class="visually-hidden">
                             {{ 'products.product.price.sale_price' | t }}
                           </span>
                           <strong class="cart-item__final-price product-option">
-                            {{ item.final_price | money }}
+                            {{ item.final_line_price | money }}
                           </strong>
                         </div>
                       {%- else -%}
                         <div class="product-option">
-                          {{ item.original_price | money }}
+                          {{ item_compare_line_price | money }}
                         </div>
                       {%- endif -%}
 
@@ -199,14 +201,14 @@
                     <td class="cart-item__totals right medium-hide large-up-hide">
                       {%- render 'loading-spinner' -%}
                       <div class="cart-item__price-wrapper">
-                        {%- if item.original_line_price != item.final_line_price -%}
+                        {%- if item_compare_line_price != item.final_line_price -%}
                           <dl class="cart-item__discounted-prices">
                             <dt class="visually-hidden">
                               {{ 'products.product.price.regular_price' | t }}
                             </dt>
                             <dd>
                               <s class="cart-item__old-price price price--end">
-                                {{ item.original_line_price | money }}
+                                {{ item_compare_line_price | money }}
                               </s>
                             </dd>
                             <dt class="visually-hidden">
@@ -218,7 +220,7 @@
                           </dl>
                         {%- else -%}
                           <span class="price price--end">
-                            {{ item.original_line_price | money }}
+                            {{ item_compare_line_price | money }}
                           </span>
                         {%- endif -%}
 
@@ -426,14 +428,14 @@
                     <td class="cart-item__totals right small-hide">
                       {%- render 'loading-spinner' -%}
                       <div class="cart-item__price-wrapper">
-                        {%- if item.original_line_price != item.final_line_price -%}
+                        {%- if item_compare_line_price != item.final_line_price -%}
                           <dl class="cart-item__discounted-prices">
                             <dt class="visually-hidden">
                               {{ 'products.product.price.regular_price' | t }}
                             </dt>
                             <dd>
                               <s class="cart-item__old-price price price--end">
-                                {{ item.original_line_price | money }}
+                                {{ item_compare_line_price | money }}
                               </s>
                             </dd>
                             <dt class="visually-hidden">
@@ -445,7 +447,7 @@
                           </dl>
                         {%- else -%}
                           <span class="price price--end">
-                            {{ item.original_line_price | money }}
+                            {{ item_compare_line_price | money }}
                           </span>
                         {%- endif -%}
 

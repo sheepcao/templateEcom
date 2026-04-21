@@ -87,7 +87,14 @@ document.querySelectorAll('[id^="Details-"] summary').forEach((summary) => {
 const trapFocusHandlers = {};
 
 function trapFocus(container, elementToFocus = container) {
+  if (!container || !elementToFocus || typeof elementToFocus.focus !== 'function') return;
+
   var elements = getFocusableElements(container);
+  if (!elements.length) {
+    elementToFocus.focus();
+    return;
+  }
+
   var first = elements[0];
   var last = elements[elements.length - 1];
 

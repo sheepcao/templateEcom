@@ -9,13 +9,13 @@
     padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
   }
 
-  #main-cart-footer .cart-promo-status {
+  /* #main-cart-footer .cart-promo-status {
     margin: 0 0 1.6rem;
     padding: 1.4rem 1.2rem;
     border: 1px solid #e2e2e2;
     border-radius: 0.8rem;
     background: #f8f8f8;
-  }
+  } */
 
   #main-cart-footer .cart-promo-status__list {
     margin: 0;
@@ -86,12 +86,21 @@
   }
 
   #main-cart-footer .cart-payment-summary {
-    display: grid;
-    gap: 1rem;
+    /* display: grid;
+    gap: 1.2rem;
     margin: 1.2rem 0 1.6rem;
     color: #222;
     font-size: 1.5rem;
-    line-height: 1.35;
+    line-height: 1.35; */
+  }
+
+  #main-cart-footer .cart-payment-summary__panel {
+    display: grid;
+    gap: 1rem;
+    padding: 1.4rem 1.2rem;
+    border: 1px solid #e2e2e2;
+    border-radius: 0.8rem;
+    background: #f8f8f8;
   }
 
   #main-cart-footer .cart-payment-summary__row {
@@ -183,6 +192,11 @@
     font-weight: 700;
   }
 
+  #main-cart-footer .cart-payment-summary__footer {
+    display: grid;
+    gap: 1rem;
+  }
+
   #main-cart-footer .cart__ctas {
     width: 100%;
     margin-bottom: 0;
@@ -239,10 +253,20 @@
     padding-top: 1.6rem;
   }
 
+  #main-cart-footer .cart-upsell__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 1.2rem;
+  }
+
   #main-cart-footer .cart-upsell__title {
-    margin: 0 0 1.2rem;
-    font-size: 1.5rem;
+    margin: 0;
     font-weight: 500;
+    letter-spacing: 0.02em;
+    font-size: 24px;
+    line-height: 1.1;
   }
 
   #main-cart-footer .cart-upsell__list {
@@ -259,6 +283,79 @@
 
   #main-cart-footer .cart-upsell__item {
     min-width: 0;
+  }
+
+  #main-cart-footer .cart-upsell__item[hidden] {
+    display: none !important;
+  }
+
+  #main-cart-footer .cart-upsell__item--more {
+    display: none;
+    align-items: center;
+    justify-content: right;
+    grid-column: 1 / -1;
+    min-height: auto;
+    padding: 0.8rem 0 0;
+  }
+
+  #main-cart-footer .cart-upsell__more-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: auto;
+    min-height: 34px;
+    border: 0;
+    border-radius: 0;
+    color: inherit;
+    text-decoration: none;
+    font-size: var(--coca-font-size-sm, 12px);
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  #main-cart-footer .cart-upsell__more-link--desktop {
+    padding-top: 6px;
+  }
+
+  #main-cart-footer .cart-upsell__more-link--mobile {
+    display: none;
+  }
+
+  #main-cart-footer .cart-upsell__more-arrow {
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: var(--coca-radius-full, 999px);
+    display: grid;
+    place-items: center;
+    line-height: 1;
+  }
+
+  #main-cart-footer .cart-upsell__more-link:hover {
+    color: inherit;
+  }
+
+  #main-cart-footer .cart-upsell__more-link:hover .cart-upsell__more-arrow {
+    border-color: rgba(0, 0, 0, 0.28);
+  }
+
+  @media screen and (max-width: 749px) {
+    #main-cart-footer .cart-upsell__head {
+      display: block;
+    }
+
+    #main-cart-footer .cart-upsell__more-link--desktop {
+      display: none;
+    }
+
+    #main-cart-footer .cart-upsell__more-link--mobile {
+      display: inline-flex;
+    }
+
+    #main-cart-footer .cart-upsell__item--more {
+      display: flex;
+    }
   }
 
 
@@ -364,24 +461,35 @@
                     assign cart_currency_code = cart.currency.iso_code | default: localization.country.currency.iso_code
                   -%}
 
+                  {%- liquid
+                    assign highest_discount_promo_text = ''
+                    if promo_eligible_total_cents >= discount_500_threshold
+                      assign highest_discount_promo_text = '滿 3999 現折 500'
+                    elsif promo_eligible_total_cents >= discount_300_threshold
+                      assign highest_discount_promo_text = '滿 2999 現折 300'
+                    endif
+                  -%}
+
                   <div class="cart-promo-status" aria-label="购物车优惠门槛">
                     <ul class="cart-promo-status__list">
-                      <li class="cart-promo-status__item{% if promo_eligible_total_cents >= gift_threshold %} is-complete{% endif %}">
-                        <span class="cart-promo-status__text">滿 999 元即可獲贈精美禮品一份</span>
-                        <span class="cart-promo-status__icon{% if promo_eligible_total_cents >= gift_threshold %} is-complete{% endif %}"></span>
-                      </li>
-                      <li class="cart-promo-status__item{% if promo_eligible_total_cents >= free_shipping_threshold %} is-complete{% endif %}">
-                        <span class="cart-promo-status__text">滿 1999 免運費</span>
-                        <span class="cart-promo-status__icon{% if promo_eligible_total_cents >= free_shipping_threshold %} is-complete{% endif %}"></span>
-                      </li>
-                      <li class="cart-promo-status__item{% if promo_eligible_total_cents >= discount_300_threshold %} is-complete{% endif %}">
-                        <span class="cart-promo-status__text">滿 2999 現折 300</span>
-                        <span class="cart-promo-status__icon{% if promo_eligible_total_cents >= discount_300_threshold %} is-complete{% endif %}"></span>
-                      </li>
-                      <li class="cart-promo-status__item{% if promo_eligible_total_cents >= discount_500_threshold %} is-complete{% endif %}">
-                        <span class="cart-promo-status__text">滿 3999 現折 500</span>
-                        <span class="cart-promo-status__icon{% if promo_eligible_total_cents >= discount_500_threshold %} is-complete{% endif %}"></span>
-                      </li>
+                      {%- if promo_eligible_total_cents >= gift_threshold -%}
+                        <li class="cart-promo-status__item is-complete">
+                          <span class="cart-promo-status__text">滿 999 元即可獲贈精美禮品一份</span>
+                          <span class="cart-promo-status__icon is-complete"></span>
+                        </li>
+                      {%- endif -%}
+                      {%- if promo_eligible_total_cents >= free_shipping_threshold -%}
+                        <li class="cart-promo-status__item is-complete">
+                          <span class="cart-promo-status__text">滿 1999 免運費</span>
+                          <span class="cart-promo-status__icon is-complete"></span>
+                        </li>
+                      {%- endif -%}
+                      {%- if highest_discount_promo_text != blank -%}
+                        <li class="cart-promo-status__item is-complete">
+                          <span class="cart-promo-status__text">{{ highest_discount_promo_text }}</span>
+                          <span class="cart-promo-status__icon is-complete"></span>
+                        </li>
+                      {%- endif -%}
                     </ul>
 
                     {%- liquid
@@ -422,6 +530,10 @@
 
                 <div class="cart-payment-summary" role="status" aria-label="購物車金額合計">
                   <div class="cart-payment-summary__row">
+                    <span class="cart-payment-summary__label">小計・{{ cart.item_count }} 個品項</span>
+                    <span class="cart-payment-summary__value"></span>
+                  </div>
+                  <div class="cart-payment-summary__row">
                     <span class="cart-payment-summary__label">商品原價</span>
                     <span class="cart-payment-summary__value">{{ original_total_cents | money }}</span>
                   </div>
@@ -430,10 +542,10 @@
                     <div class="cart-payment-summary__discount-list">
                       <div class="cart-payment-summary__discount-item">
                         <span class="cart-payment-summary__discount-title">
-                          {{- 'icon-discount.svg' | inline_asset_content -}}
+                          <span class="cart-payment-summary__discounticon">{{- 'icon-discount.svg' | inline_asset_content -}}</span>
                           商品折扣
                         </span>
-                        <span>-{{ product_discount_total_cents | money }}</span>
+                        <span class="cart-payment-summary__discount-value">-{{ product_discount_total_cents | money }}</span>
                       </div>
                     </div>
                   {%- endif -%}
@@ -449,10 +561,10 @@
                       {%- for discount in cart.cart_level_discount_applications -%}
                         <div class="cart-payment-summary__discount-item">
                           <span class="cart-payment-summary__discount-title">
-                            {{- 'icon-discount.svg' | inline_asset_content -}}
+                            <span class="cart-payment-summary__discounticon">{{- 'icon-discount.svg' | inline_asset_content -}}</span>
                             {{ discount.title | escape }}
                           </span>
-                          <span>-{{ discount.total_allocated_amount | money }}</span>
+                          <span class="cart-payment-summary__discount-value">-{{ discount.total_allocated_amount | money }}</span>
                         </div>
                       {%- endfor -%}
                     </div>
@@ -460,10 +572,10 @@
                     <div class="cart-payment-summary__discount-list">
                       <div class="cart-payment-summary__discount-item">
                         <span class="cart-payment-summary__discount-title">
-                          {{- 'icon-discount.svg' | inline_asset_content -}}
+                          <span class="cart-payment-summary__discounticon">{{- 'icon-discount.svg' | inline_asset_content -}}</span>
                           訂單折扣
                         </span>
-                        <span>-{{ cart_level_discount_total_cents | money }}</span>
+                        <span class="cart-payment-summary__discount-value">-{{ cart_level_discount_total_cents | money }}</span>
                       </div>
                     </div>
                   {%- endif -%}
@@ -477,6 +589,8 @@
                       {%- endif -%}
                     </span>
                   </div>
+                </div>
+                <div class="cart-payment-total">
                   <div class="cart-payment-summary__row cart-payment-summary__row--total">
                     <span class="cart-payment-summary__label">總計</span>
                     <span class="cart-payment-summary__value">
@@ -562,20 +676,9 @@
       </div>
 
       {%- liquid
-        assign recent_cart_item = cart.items | last
-        assign upsell_collection_dynamic = blank
-
-        if recent_cart_item != blank and recent_cart_item.product != blank
-          for c in recent_cart_item.product.collections
-            unless c.handle == 'all' or c.handle == 'frontpage'
-              assign upsell_collection_dynamic = c
-              break
-            endunless
-          endfor
-        endif
-
-        if upsell_collection_dynamic == blank and section.settings.upsell_collection != blank
-          assign upsell_collection_dynamic = section.settings.upsell_collection
+        assign upsell_collection_dynamic = section.settings.upsell_collection
+        if upsell_collection_dynamic == blank
+          assign upsell_collection_dynamic = collections['cart-upsell']
         endif
 
         assign cart_product_ids = '|'
@@ -585,23 +688,33 @@
       -%}
     </div>
     {%- if section.settings.enable_cart_upsell and upsell_collection_dynamic != blank -%}
-      <div class="cart-upsell">
-        <h3 class="cart-upsell__title">{{ section.settings.upsell_title | default: '凑单推荐' }}</h3>
+      <div class="cart-upsell" data-cart-upsell data-cart-upsell-limit="{{ section.settings.upsell_products_limit | default: 10 }}">
+        {%- assign upsell_view_more_label = section.settings.upsell_view_more_label | default: '查看更多' -%}
+        <div class="cart-upsell__head">
+          <h3 class="cart-upsell__title">{{ section.settings.upsell_title | default: '凑单推荐' }}</h3>
+          <a class="cart-upsell__more-link cart-upsell__more-link--desktop" href="{{ routes.root_url }}">
+            <span>{{ upsell_view_more_label }}</span>
+            <span class="cart-upsell__more-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
         <div class="cart-upsell__list">
-          {%- assign shown_count = 0 -%}
-          {%- for product in upsell_collection_dynamic.products -%}
-            {%- assign product_token = '|' | append: product.id | append: '|' -%}
-            {%- if cart_product_ids contains product_token -%}
-              {%- continue -%}
-            {%- endif -%}
-            {%- if shown_count >= section.settings.upsell_products_limit -%}
-              {%- break -%}
-            {%- endif -%}
-            <div class="cart-upsell__item">
-              {%- render 'card-product-coca', card_product: product, show_secondary_image: true, show_quick_add: false, show_color_dots: false-%}
-            </div>
-            {%- assign shown_count = shown_count | plus: 1 -%}
-          {%- endfor -%}
+          {%- paginate upsell_collection_dynamic.products by 250 -%}
+            {%- for product in upsell_collection_dynamic.products -%}
+              {%- assign product_token = '|' | append: product.id | append: '|' -%}
+              {%- if cart_product_ids contains product_token -%}
+                {%- continue -%}
+              {%- endif -%}
+              <div class="cart-upsell__item" data-cart-upsell-item hidden>
+                {%- render 'card-product-coca', card_product: product, show_secondary_image: true, show_quick_add: false, show_color_dots: false-%}
+              </div>
+            {%- endfor -%}
+          {%- endpaginate -%}
+          <div class="cart-upsell__item cart-upsell__item--more" data-cart-upsell-more hidden>
+            <a class="cart-upsell__more-link cart-upsell__more-link--mobile" href="{{ routes.root_url }}">
+              <span>{{ upsell_view_more_label }}</span>
+              <span class="cart-upsell__more-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
         </div>
       </div>
     {%- endif -%}
@@ -609,11 +722,44 @@
 </div>
 
 <script>
+  (function randomizeCartUpsell() {
+    const roots = document.querySelectorAll('[data-cart-upsell]');
+
+    roots.forEach((root) => {
+      const list = root.querySelector('.cart-upsell__list');
+      const moreItem = root.querySelector('[data-cart-upsell-more]');
+      const items = Array.from(root.querySelectorAll('[data-cart-upsell-item]'));
+      const limit = Number(root.dataset.cartUpsellLimit) || 10;
+
+      if (!list || !items.length) {
+        if (moreItem) moreItem.hidden = false;
+        return;
+      }
+
+      const shuffledItems = items
+        .map((item) => ({ item, sort: Math.random() }))
+        .sort((a, b) => a.sort - b.sort)
+        .map(({ item }) => item);
+
+      shuffledItems.forEach((item, index) => {
+        item.hidden = index >= limit;
+        list.appendChild(item);
+      });
+
+      if (moreItem) {
+        moreItem.hidden = false;
+        list.appendChild(moreItem);
+      }
+    });
+  })();
+
   (function relocateKiteGiftWidgets() {
     if (window.cocaKiteGiftRelocatorInitialized) return;
     window.cocaKiteGiftRelocatorInitialized = true;
 
     const widgetSelector = '.gfgPageWrapper, .gfgCartPageWrapperV2';
+    let moveScheduled = false;
+    let isMovingWidgets = false;
 
     const findGiftSlot = (source) => {
       const drawer = source.closest('cart-drawer');
@@ -625,20 +771,66 @@
       return document.querySelector('cart-items [data-kite-gift-slot]');
     };
 
+    const hasSelectedFreeGift = (source) => {
+      const drawer = source.closest('cart-drawer');
+
+      if (drawer) {
+        return drawer.querySelector('.cart-item--free-gift') !== null;
+      }
+
+      const cartItems = document.querySelector('cart-items');
+      return cartItems ? cartItems.querySelector('.cart-item--free-gift') !== null : false;
+    };
+
     const moveWidgets = () => {
+      if (isMovingWidgets) return;
+      isMovingWidgets = true;
+
       document.querySelectorAll('.cart__checkout-ctas, .cart__ctas--app').forEach((source) => {
         const giftSlot = findGiftSlot(source);
         if (!giftSlot) return;
 
+        giftSlot.hidden = hasSelectedFreeGift(source);
+
         source.querySelectorAll(`:scope > ${widgetSelector}`).forEach((widget) => {
+          if (widget.parentElement === giftSlot) return;
           giftSlot.appendChild(widget);
         });
       });
+
+      isMovingWidgets = false;
     };
 
-    moveWidgets();
+    const scheduleMoveWidgets = () => {
+      if (moveScheduled) return;
+      moveScheduled = true;
 
-    const observer = new MutationObserver(moveWidgets);
+      requestAnimationFrame(() => {
+        moveScheduled = false;
+        moveWidgets();
+      });
+    };
+
+    scheduleMoveWidgets();
+
+    const observer = new MutationObserver((mutations) => {
+      if (
+        mutations.some((mutation) =>
+          [...mutation.addedNodes, ...mutation.removedNodes].some((node) => {
+            if (!(node instanceof Element)) return false;
+            return (
+              node.matches?.(widgetSelector) ||
+              node.querySelector?.(widgetSelector) ||
+              node.matches?.('[data-kite-gift-slot], .cart__checkout-ctas, .cart__ctas--app') ||
+              node.querySelector?.('[data-kite-gift-slot], .cart__checkout-ctas, .cart__ctas--app')
+            );
+          })
+        )
+      ) {
+        scheduleMoveWidgets();
+      }
+    });
+
     observer.observe(document.body, { childList: true, subtree: true });
   })();
 </script>
@@ -686,9 +878,16 @@
       "default": "凑单推荐"
     },
     {
+      "type": "text",
+      "id": "upsell_view_more_label",
+      "label": "View more label",
+      "default": "查看更多"
+    },
+    {
       "type": "collection",
       "id": "upsell_collection",
-      "label": "Upsell collection"
+      "label": "Upsell collection",
+      "info": "Select the collection named 购物车凑单. If blank, the theme falls back to a collection handle of cart-upsell."
     },
     {
       "type": "range",
