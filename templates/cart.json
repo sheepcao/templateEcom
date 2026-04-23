@@ -26,6 +26,12 @@
           "type": "subtotal",
           "settings": {}
         },
+        "shopify_apps_blocks_ecpay_map_019a60fb_b44c_7665_9dca_6a01b9e1cbef_yBL6jV": {
+          "type": "shopify://apps//blocks/ecpay-map/019a60fb-b44c-7665-9dca-6a01b9e1cbef",
+          "settings": {
+            "debug_mode": false
+          }
+        },
         "buttons": {
           "type": "buttons",
           "settings": {}
@@ -33,6 +39,7 @@
       },
       "block_order": [
         "subtotal",
+        "shopify_apps_blocks_ecpay_map_019a60fb_b44c_7665_9dca_6a01b9e1cbef_yBL6jV",
         "buttons"
       ],
       "settings": {
@@ -41,6 +48,7 @@
         "free_shipping_threshold": 1800,
         "enable_cart_upsell": true,
         "upsell_title": "凑单推荐",
+        "upsell_view_more_label": "查看更多",
         "upsell_collection": "all",
         "upsell_products_limit": 10,
         "padding_top": 20,
@@ -51,7 +59,10 @@
       "type": "coca-recently-viewed",
       "name": "Coca Recently Viewed",
       "settings": {
-        "products_to_show": 6
+        "heading": "最近瀏覽",
+        "products_to_show": 6,
+        "view_all_label": "瀏覽全部",
+        "view_all_link": ""
       }
     }
   },

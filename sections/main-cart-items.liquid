@@ -128,7 +128,7 @@
                         <p class="caption-with-letter-spacing">{{ item.product.vendor }}</p>
                       {%- endif -%}
 
-                      {%- if item_compare_line_price != item.final_line_price -%}
+                      {% comment %} {%- if item_compare_line_price != item.final_line_price -%}
                         <div class="cart-item__discounted-prices">
                           <span class="visually-hidden">
                             {{ 'products.product.price.regular_price' | t }}
@@ -147,7 +147,10 @@
                         <div class="product-option">
                           {{ item_compare_line_price | money }}
                         </div>
-                      {%- endif -%}
+                      {%- endif -%} {% endcomment %}
+                      {% comment %} <div class="product-option">
+                        {{ item_compare_line_price | money }}
+                      </div> {% endcomment %}
 
                       {%- if item.product.has_only_default_variant == false
                         or item.properties.size != 0
