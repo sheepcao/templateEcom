@@ -15,6 +15,15 @@
   .drawer {
     visibility: hidden;
   }
+  cart-drawer .cart-payment-summary {
+    margin-top: 0;
+    gap: 0.5rem;
+    font-size: 1.2rem;
+    line-height: 1.2;
+  }
+  cart-drawer .cart-promo-status {
+    margin-bottom: 0;
+  }
 </style>
 
 <cart-drawer class="drawer{% if cart == empty %} is-empty{% endif %}">
@@ -297,7 +306,7 @@
                                     class="quantity__button"
                                     name="minus"
                                     type="button"
-                                    {% if item.instructions and item.instructions.can_update_quantity == false %}
+                                    {% if item.instructions and item.instructions.can_update_quantity == false or is_free_gift_item %}
                                       disabled
                                     {% endif %}
                                   >
@@ -330,7 +339,7 @@
                                     aria-label="{{ 'products.product.quantity.input_label' | t: product: item.product.title | escape }}"
                                     id="Drawer-quantity-{{ item.index | plus: 1 }}"
                                     data-index="{{ item.index | plus: 1 }}"
-                                    {% if item.instructions and item.instructions.can_update_quantity == false %}
+                                    {% if item.instructions and item.instructions.can_update_quantity == false or is_free_gift_item %}
                                       disabled
                                     {% endif %}
                                   >
@@ -338,7 +347,7 @@
                                     class="quantity__button"
                                     name="plus"
                                     type="button"
-                                    {% if item.instructions and item.instructions.can_update_quantity == false %}
+                                    {% if item.instructions and item.instructions.can_update_quantity == false or is_free_gift_item %}
                                       disabled
                                     {% endif %}
                                   >
@@ -511,9 +520,22 @@
 
         <div class="cart-drawer__footer" {{ block.shopify_attributes }}>
           {%- assign gift_threshold = 999 | times: 100 -%}
-          {%- assign free_shipping_threshold = 1999 | times: 100 -%}
-          {%- assign discount_300_threshold = 2999 | times: 100 -%}
-          {%- assign discount_500_threshold = 3999 | times: 100 -%}
+          {%- assign free_shipping_threshold = settings.free_shipping_threshold | times: 100 -%}
+          {%- assign promo_rules = settings.promo_rules | split: ',' -%}
+          {%- assign first_promo_rule = promo_rules[0] | strip | split: '-' -%}
+          {%- assign second_promo_rule = promo_rules[1] | strip | split: '-' -%}
+          {%- assign discount_300_threshold = 0 -%}
+          {%- assign discount_300_amount = 0 -%}
+          {%- assign discount_500_threshold = 0 -%}
+          {%- assign discount_500_amount = 0 -%}
+          {%- if first_promo_rule.size >= 2 -%}
+            {%- assign discount_300_threshold = first_promo_rule[0] | strip | times: 100 -%}
+            {%- assign discount_300_amount = first_promo_rule[1] | strip | times: 100 -%}
+          {%- endif -%}
+          {%- if second_promo_rule.size >= 2 -%}
+            {%- assign discount_500_threshold = second_promo_rule[0] | strip | times: 100 -%}
+            {%- assign discount_500_amount = second_promo_rule[1] | strip | times: 100 -%}
+          {%- endif -%}
           {%- assign subtotal_price = 0 -%}
           {%- assign promo_eligible_total = 0 -%}
           {%- assign original_total = 0 -%}
@@ -545,14 +567,28 @@
 
           {%- liquid
             assign highest_discount_promo_text = ''
-            if promo_eligible_total >= discount_500_threshold
-              assign highest_discount_promo_text = '滿 3999 現折 500'
-            elsif promo_eligible_total >= discount_300_threshold
-              assign highest_discount_promo_text = '滿 2999 現折 300'
+            assign free_shipping_remaining = free_shipping_threshold | minus: promo_eligible_total
+            if free_shipping_remaining < 0
+              assign free_shipping_remaining = 0
+            endif
+            if discount_500_threshold > 0 and promo_eligible_total >= discount_500_threshold
+              assign highest_discount_threshold_display = discount_500_threshold | divided_by: 100
+              assign highest_discount_amount_display = discount_500_amount | divided_by: 100
+              assign highest_discount_promo_text = '滿 '
+              assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_threshold_display
+              assign highest_discount_promo_text = highest_discount_promo_text | append: ' 現折 '
+              assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_amount_display
+            elsif discount_300_threshold > 0 and promo_eligible_total >= discount_300_threshold
+              assign highest_discount_threshold_display = discount_300_threshold | divided_by: 100
+              assign highest_discount_amount_display = discount_300_amount | divided_by: 100
+              assign highest_discount_promo_text = '滿 '
+              assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_threshold_display
+              assign highest_discount_promo_text = highest_discount_promo_text | append: ' 現折 '
+              assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_amount_display
             endif
           -%}
 
-          {%- if promo_eligible_total >= gift_threshold or promo_eligible_total >= free_shipping_threshold or highest_discount_promo_text != blank -%}
+          {%- if promo_eligible_total >= gift_threshold or promo_eligible_total >= free_shipping_threshold or highest_discount_promo_text != blank or free_shipping_remaining > 0 -%}
             <div class="cart-promo-status" aria-label="购物车优惠门槛">
               <ul class="cart-promo-status__list">
                 {%- if promo_eligible_total >= gift_threshold -%}
@@ -563,7 +599,7 @@
                 {%- endif -%}
                 {%- if promo_eligible_total >= free_shipping_threshold -%}
                   <li class="cart-promo-status__item is-complete">
-                    <span class="cart-promo-status__text">滿 1999 免運費</span>
+                    <span class="cart-promo-status__text">滿 {{ free_shipping_threshold | divided_by: 100 }} 免運費</span>
                     <span class="cart-promo-status__icon is-complete"></span>
                   </li>
                 {%- endif -%}
@@ -574,6 +610,11 @@
                   </li>
                 {%- endif -%}
               </ul>
+              {%- if free_shipping_remaining > 0 -%}
+                <p class="cart-promo-status__next cart-promo-status__next--pending">
+                  滿 {{ free_shipping_threshold | divided_by: 100 }} 包郵，當前還差 <strong>{{ free_shipping_remaining | money }}</strong>
+                </p>
+              {%- endif -%}
             </div>
           {%- endif -%}
 
@@ -583,7 +624,7 @@
               <span class="cart-payment-summary__value">{{ original_total | money }}</span>
             </div>
             {%- if product_discount_total > 0 -%}
-              <div class="cart-payment-summary__heading">商品折扣</div>
+              {% comment %} <div class="cart-payment-summary__heading">商品折扣</div> {% endcomment %}
               <div class="cart-payment-summary__discount-list">
                 <div class="cart-payment-summary__discount-item">
                   <span class="cart-payment-summary__discount-title">
@@ -598,9 +639,9 @@
               <span class="cart-payment-summary__label">商品總價</span>
               <span class="cart-payment-summary__value">{{ product_total | money }}</span>
             </div>
-            {%- if cart_level_discount_total > 0 -%}
+            {% comment %} {%- if cart_level_discount_total > 0 -%}
               <div class="cart-payment-summary__heading">訂單折扣</div>
-            {%- endif -%}
+            {%- endif -%} {% endcomment %}
             {%- if cart.cart_level_discount_applications.size > 0 -%}
               <div class="cart-payment-summary__discount-list" aria-label="{{ 'customer.order.discount' | t }}">
                 {%- for discount in cart.cart_level_discount_applications -%}

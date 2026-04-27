@@ -419,6 +419,6 @@ cart-remove-button .icon-remove {
 }
 
 .cart-payment-summary__discount-value, .cart-payment-summary__discounticon {
-  margin-right: 0.5rem;
+  /* margin-right: 0.5rem; */
   color: #C50F1F !important;
 }

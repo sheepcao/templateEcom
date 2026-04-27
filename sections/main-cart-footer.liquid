@@ -445,9 +445,22 @@
                     endfor
                     assign cart_total_cents = subtotal_price
                     assign gift_threshold = 999 | times: 100
-                    assign free_shipping_threshold = 1999 | times: 100
-                    assign discount_300_threshold = 2999 | times: 100
-                    assign discount_500_threshold = 3999 | times: 100
+                    assign free_shipping_threshold = settings.free_shipping_threshold | times: 100
+                    assign promo_rules = settings.promo_rules | split: ','
+                    assign first_promo_rule = promo_rules[0] | strip | split: '-'
+                    assign second_promo_rule = promo_rules[1] | strip | split: '-'
+                    assign discount_300_threshold = 0
+                    assign discount_300_amount = 0
+                    assign discount_500_threshold = 0
+                    assign discount_500_amount = 0
+                    if first_promo_rule.size >= 2
+                      assign discount_300_threshold = first_promo_rule[0] | strip | times: 100
+                      assign discount_300_amount = first_promo_rule[1] | strip | times: 100
+                    endif
+                    if second_promo_rule.size >= 2
+                      assign discount_500_threshold = second_promo_rule[0] | strip | times: 100
+                      assign discount_500_amount = second_promo_rule[1] | strip | times: 100
+                    endif
                     
                     assign next_threshold = 0
                     assign remaining_cents = 0
@@ -463,10 +476,20 @@
 
                   {%- liquid
                     assign highest_discount_promo_text = ''
-                    if promo_eligible_total_cents >= discount_500_threshold
-                      assign highest_discount_promo_text = '滿 3999 現折 500'
-                    elsif promo_eligible_total_cents >= discount_300_threshold
-                      assign highest_discount_promo_text = '滿 2999 現折 300'
+                    if discount_500_threshold > 0 and promo_eligible_total_cents >= discount_500_threshold
+                      assign highest_discount_threshold_display = discount_500_threshold | divided_by: 100
+                      assign highest_discount_amount_display = discount_500_amount | divided_by: 100
+                      assign highest_discount_promo_text = '滿 '
+                      assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_threshold_display
+                      assign highest_discount_promo_text = highest_discount_promo_text | append: ' 現折 '
+                      assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_amount_display
+                    elsif discount_300_threshold > 0 and promo_eligible_total_cents >= discount_300_threshold
+                      assign highest_discount_threshold_display = discount_300_threshold | divided_by: 100
+                      assign highest_discount_amount_display = discount_300_amount | divided_by: 100
+                      assign highest_discount_promo_text = '滿 '
+                      assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_threshold_display
+                      assign highest_discount_promo_text = highest_discount_promo_text | append: ' 現折 '
+                      assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_amount_display
                     endif
                   -%}
 
@@ -480,7 +503,7 @@
                       {%- endif -%}
                       {%- if promo_eligible_total_cents >= free_shipping_threshold -%}
                         <li class="cart-promo-status__item is-complete">
-                          <span class="cart-promo-status__text">滿 1999 免運費</span>
+                          <span class="cart-promo-status__text">滿 {{ free_shipping_threshold | divided_by: 100 }} 免運費</span>
                           <span class="cart-promo-status__icon is-complete"></span>
                         </li>
                       {%- endif -%}
@@ -501,14 +524,14 @@
                         assign next_threshold = free_shipping_threshold
                         assign remaining_cents = free_shipping_threshold | minus: promo_eligible_total_cents
                         assign next_reward = 'shipping'
-                      elsif promo_eligible_total_cents < discount_300_threshold
+                      elsif discount_300_threshold > 0 and promo_eligible_total_cents < discount_300_threshold
                         assign next_threshold = discount_300_threshold
                         assign remaining_cents = discount_300_threshold | minus: promo_eligible_total_cents
-                        assign next_discount_cents = 300 | times: 100
-                      elsif promo_eligible_total_cents < discount_500_threshold
+                        assign next_discount_cents = discount_300_amount
+                      elsif discount_500_threshold > 0 and promo_eligible_total_cents < discount_500_threshold
                         assign next_threshold = discount_500_threshold
                         assign remaining_cents = discount_500_threshold | minus: promo_eligible_total_cents
-                        assign next_discount_cents = 500 | times: 100
+                        assign next_discount_cents = discount_500_amount
                       endif
                     -%}
 
@@ -538,7 +561,7 @@
                     <span class="cart-payment-summary__value">{{ original_total_cents | money }}</span>
                   </div>
                   {%- if product_discount_total_cents > 0 -%}
-                    <div class="cart-payment-summary__heading">商品折扣</div>
+                    {% comment %} <div class="cart-payment-summary__heading">商品折扣</div> {% endcomment %}
                     <div class="cart-payment-summary__discount-list">
                       <div class="cart-payment-summary__discount-item">
                         <span class="cart-payment-summary__discount-title">
@@ -553,9 +576,9 @@
                     <span class="cart-payment-summary__label">商品總價</span>
                     <span class="cart-payment-summary__value">{{ product_total_cents | money }}</span>
                   </div>
-                  {%- if cart_level_discount_total_cents > 0 -%}
+                  {% comment %} {%- if cart_level_discount_total_cents > 0 -%}
                     <div class="cart-payment-summary__heading">訂單折扣</div>
-                  {%- endif -%}
+                  {%- endif -%} {% endcomment %}
                   {%- if cart.cart_level_discount_applications.size > 0 -%}
                     <div class="cart-payment-summary__discount-list" aria-label="{{ 'customer.order.discount' | t }}">
                       {%- for discount in cart.cart_level_discount_applications -%}

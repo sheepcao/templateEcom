@@ -31,6 +31,30 @@
     display: none !important;
   }
 
+  .section-{{ section.id }}-padding .coca-pagination-controller[data-auto-load-mode='infinite'] > .pagination-wrapper {
+    display: none;
+  }
+
+  .section-{{ section.id }}-padding .coca-pagination-controller[data-auto-load-mode='infinite'] > .coca-pagination-rendered {
+    display: none;
+  }
+
+  .section-{{ section.id }}-padding .coca-collection__load-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0 0;
+    color: #666;
+    font-size: 1.3rem;
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+
+  .section-{{ section.id }}-padding .coca-collection__load-trigger {
+    width: 100%;
+    height: 1px;
+  }
+
   .section-{{ section.id }}-padding .coca-collection__products[data-pin-loading='true'] .coca-collection__pin-loading {
     padding-top: 0.8rem;
   }
@@ -110,6 +134,23 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 15px;
     }
+
+    .section-{{ section.id }}-padding .coca-mobile-filter__list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      /* padding: 0 1.6rem; */
+      justify-content: stretch;
+    }
+
+    .section-{{ section.id }}-padding .coca-mobile-filter__item {
+      width: 100%;
+      min-width: 0;
+      min-height: 4.4rem;
+      padding: 0 1.4rem;
+      justify-content: space-between;
+      font-size: 1.3rem;
+    }
   }
 {%- endstyle -%}
 
@@ -126,6 +167,7 @@
     {%- assign label_filter_category = section.settings.filter_label_category | default: '類型' -%}
     {%- assign label_filter_color = section.settings.filter_label_color | default: '顏色' -%}
     {%- assign label_filter_price = section.settings.filter_label_price | default: '價格' -%}
+    {%- assign label_loading_more = section.settings.loading_more_label | default: '載入更多商品中...' -%}
 
     {%- assign current_collection_handle = collection.handle -%}
     {%- assign current_collection_url = collection.url -%}
@@ -441,11 +483,6 @@
             {{ label_filter_category | escape }}
           </button>
         {%- endif -%}
-        {%- if section.settings.show_color_filter -%}
-          <button type="button" class="coca-mobile-filter__item" onclick="openMobileFilter('color')">
-            {{ label_filter_color | escape }}
-          </button>
-        {%- endif -%}
         {%- if section.settings.show_price_filter -%}
           <button type="button" class="coca-mobile-filter__item" onclick="openMobileFilter('price')">
             {{ label_filter_price | escape }}
@@ -608,12 +645,27 @@
             <!-- Pagination -->
             {%- if paginate.pages > 1 -%}
               <div
-                class="coca-pagination-wrapper"
+                class="coca-pagination-wrapper coca-pagination-controller"
+                data-current-page="{{ paginate.current_page }}"
+                data-next-url="{% if paginate.next %}{{ paginate.next.url }}{% endif %}"
                 {% if collection_pin_loading %}
                   hidden
                 {% endif %}
               >
-                {% render 'coca-pagination', paginate: paginate %}
+                <div class="coca-pagination-rendered">
+                  {% render 'coca-pagination', paginate: paginate %}
+                </div>
+                <div class="coca-collection__load-status" data-load-status hidden aria-live="polite">
+                  {{ label_loading_more | escape }}
+                </div>
+                <div
+                  class="coca-collection__load-trigger"
+                  data-load-trigger
+                  {% unless paginate.next %}
+                    hidden
+                  {% endunless %}
+                  aria-hidden="true"
+                ></div>
               </div>
             {%- endif -%}
           {%- endif -%}
@@ -894,10 +946,15 @@
 
   // Toggle filter section
   function toggleFilter(header) {
+    if (!header) return;
+
     const section = header.parentElement;
+    if (!section) return;
+
     const content = section.querySelector(
       '.coca-filter__options, .coca-filter__category-list, .coca-filter__color-list, .coca-filter__price-list'
     );
+    if (!content) return;
 
     if (content.style.display === 'none') {
       content.style.display = '';
@@ -913,6 +970,7 @@
     const drawer = document.getElementById('coca-mobile-filter-drawer');
     const title = document.getElementById('mobile-filter-title');
     const body = document.getElementById('mobile-filter-body');
+    if (!drawer || !title || !body) return;
 
     const titles = {
       sort: {{ label_filter_sort | json }},
@@ -955,12 +1013,14 @@
 
   function closeMobileFilter() {
     const drawer = document.getElementById('coca-mobile-filter-drawer');
+    if (!drawer) return;
     drawer.classList.remove('active');
     document.body.style.overflow = '';
   }
 
   function clearMobileFilter() {
     const body = document.getElementById('mobile-filter-body');
+    if (!body) return;
     body.querySelectorAll('input').forEach((input) => {
       input.checked = false;
     });
@@ -1160,7 +1220,7 @@
     const productsContainer = grid.closest('.coca-collection__products');
     if (!productsContainer) return;
     const loadingElement = productsContainer.querySelector('.coca-collection__pin-loading');
-    const paginationElement = productsContainer.querySelector('.coca-pagination-wrapper');
+    const paginationElement = productsContainer.querySelector('.coca-pagination-controller');
     productsContainer.dataset.pinLoading = isLoading ? 'true' : 'false';
     productsContainer.setAttribute('aria-busy', isLoading ? 'true' : 'false');
     if (loadingElement) loadingElement.hidden = !isLoading;
@@ -1426,6 +1486,209 @@
     return card;
   }
 
+  function cocaSupportsInfiniteCollectionScroll() {
+    return typeof window.IntersectionObserver === 'function' && typeof window.fetch === 'function';
+  }
+
+  function cocaGetCollectionProductsElements() {
+    const productsContainer = document.querySelector('.coca-collection__products');
+    if (!productsContainer) return {};
+
+    return {
+      productsContainer,
+      grid: productsContainer.querySelector('.coca-product-grid'),
+      paginationController: productsContainer.querySelector('.coca-pagination-controller'),
+    };
+  }
+
+  function cocaSetInfiniteCollectionLoading(controller, isLoading, message) {
+    if (!controller) return;
+
+    const statusElement = controller.querySelector('[data-load-status]');
+    const defaultMessage = {{ label_loading_more | json }};
+    controller.dataset.loading = isLoading ? 'true' : 'false';
+
+    if (statusElement) {
+      if (isLoading) {
+        statusElement.textContent = message || defaultMessage;
+        statusElement.hidden = false;
+      } else {
+        statusElement.textContent = message || '';
+        statusElement.hidden = true;
+      }
+    }
+  }
+
+  function cocaDisableInfiniteCollectionScroll(controller, message) {
+    if (!controller) return;
+
+    if (window.__cocaInfiniteCollectionObserver) {
+      window.__cocaInfiniteCollectionObserver.disconnect();
+      window.__cocaInfiniteCollectionObserver = null;
+    }
+
+    if (window.__cocaInfiniteCollectionScrollHandler) {
+      window.removeEventListener('scroll', window.__cocaInfiniteCollectionScrollHandler);
+      window.removeEventListener('resize', window.__cocaInfiniteCollectionScrollHandler);
+      window.__cocaInfiniteCollectionScrollHandler = null;
+    }
+
+    const paginationElement = controller.querySelector('.coca-pagination-rendered');
+    const triggerElement = controller.querySelector('[data-load-trigger]');
+    const statusElement = controller.querySelector('[data-load-status]');
+
+    delete controller.dataset.autoLoadMode;
+    controller.dataset.loading = 'false';
+
+    if (paginationElement) paginationElement.hidden = false;
+    if (triggerElement) triggerElement.hidden = true;
+
+    if (statusElement) {
+      statusElement.textContent = message || '';
+      statusElement.hidden = !message;
+    }
+  }
+
+  function cocaSyncInfiniteCollectionUi(controller) {
+    if (!controller || !cocaSupportsInfiniteCollectionScroll()) return;
+
+    const paginationElement = controller.querySelector('.coca-pagination-rendered');
+    const triggerElement = controller.querySelector('[data-load-trigger]');
+    const hasNextPage = Boolean(String(controller.dataset.nextUrl || '').trim());
+
+    controller.dataset.autoLoadMode = 'infinite';
+    if (paginationElement) paginationElement.hidden = true;
+    if (triggerElement) triggerElement.hidden = !hasNextPage;
+
+    if (!hasNextPage) {
+      cocaSetInfiniteCollectionLoading(controller, false, '');
+    }
+  }
+
+  function cocaMaybeLoadMoreCollectionPage() {
+    const { paginationController, productsContainer } = cocaGetCollectionProductsElements();
+    if (!paginationController || !productsContainer) return;
+
+    const nextUrl = String(paginationController.dataset.nextUrl || '').trim();
+    if (!nextUrl) {
+      cocaSetInfiniteCollectionLoading(paginationController, false, '');
+      return;
+    }
+
+    if (productsContainer.dataset.pinLoading === 'true') return;
+    if (paginationController.dataset.loading === 'true') return;
+
+    const rect = paginationController.getBoundingClientRect();
+    if (rect.top - window.innerHeight <= 400) {
+      cocaLoadNextCollectionPage();
+    }
+  }
+
+  async function cocaLoadNextCollectionPage() {
+    const { productsContainer, grid, paginationController } = cocaGetCollectionProductsElements();
+    if (!productsContainer || !grid || !paginationController) return;
+    if (productsContainer.dataset.pinLoading === 'true') return;
+    if (paginationController.dataset.loading === 'true') return;
+
+    const nextUrl = String(paginationController.dataset.nextUrl || '').trim();
+    if (!nextUrl) return;
+
+    cocaSetInfiniteCollectionLoading(paginationController, true);
+
+    try {
+      const response = await fetch(nextUrl, {
+        credentials: 'same-origin',
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch collection page: ${response.status}`);
+      }
+
+      const html = await response.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const nextGrid = doc.querySelector('.coca-product-grid');
+      const nextProducts = nextGrid
+        ? Array.from(nextGrid.children).filter((item) => {
+            return item && item.classList && item.classList.contains('coca-product-item');
+          })
+        : [];
+      const nextController = doc.querySelector('.coca-pagination-controller');
+
+      if (!nextProducts.length) {
+        throw new Error('No products found in next collection page');
+      }
+
+      nextProducts.forEach((item) => {
+        grid.appendChild(document.importNode(item, true));
+      });
+
+      paginationController.dataset.currentPage = nextController
+        ? String(nextController.dataset.currentPage || '')
+        : paginationController.dataset.currentPage || '';
+      paginationController.dataset.nextUrl = nextController
+        ? String(nextController.dataset.nextUrl || '')
+        : '';
+
+      cocaSyncInfiniteCollectionUi(paginationController);
+      cocaInitInfiniteCollectionScroll();
+    } catch (error) {
+      console.error('Failed to auto-load collection page:', error);
+      cocaDisableInfiniteCollectionScroll(paginationController, 'Auto load failed. Use pagination below.');
+      return;
+    }
+
+    cocaSetInfiniteCollectionLoading(paginationController, false, '');
+    requestAnimationFrame(cocaMaybeLoadMoreCollectionPage);
+  }
+
+  function cocaInitInfiniteCollectionScroll() {
+    if (window.__cocaInfiniteCollectionObserver) {
+      window.__cocaInfiniteCollectionObserver.disconnect();
+      window.__cocaInfiniteCollectionObserver = null;
+    }
+
+    if (window.__cocaInfiniteCollectionScrollHandler) {
+      window.removeEventListener('scroll', window.__cocaInfiniteCollectionScrollHandler);
+      window.removeEventListener('resize', window.__cocaInfiniteCollectionScrollHandler);
+      window.__cocaInfiniteCollectionScrollHandler = null;
+    }
+
+    if (!cocaSupportsInfiniteCollectionScroll()) return;
+
+    const { paginationController, productsContainer } = cocaGetCollectionProductsElements();
+    if (!paginationController || !productsContainer) return;
+
+    cocaSyncInfiniteCollectionUi(paginationController);
+
+    const triggerElement = paginationController.querySelector('[data-load-trigger]');
+    const maybeLoadMoreOnScroll = () => {
+      cocaMaybeLoadMoreCollectionPage();
+    };
+
+    window.__cocaInfiniteCollectionScrollHandler = maybeLoadMoreOnScroll;
+    window.addEventListener('scroll', maybeLoadMoreOnScroll, { passive: true });
+    window.addEventListener('resize', maybeLoadMoreOnScroll);
+
+    if (!triggerElement || triggerElement.hidden) {
+      maybeLoadMoreOnScroll();
+      return;
+    }
+
+    window.__cocaInfiniteCollectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) cocaLoadNextCollectionPage();
+        });
+      },
+      {
+        rootMargin: '400px 0px',
+      }
+    );
+
+    window.__cocaInfiniteCollectionObserver.observe(triggerElement);
+    maybeLoadMoreOnScroll();
+  }
+
   async function cocaInsertPinnedProducts() {
     const config = cocaGetCollectionPinsFromUrl();
     const grid = document.querySelector('.coca-product-grid');
@@ -1553,8 +1816,16 @@
   }
 
   cocaSyncAllFiltersFromUrl();
+  cocaInitInfiniteCollectionScroll();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', cocaInsertPinnedProducts, { once: true });
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        cocaInitInfiniteCollectionScroll();
+        cocaInsertPinnedProducts();
+      },
+      { once: true }
+    );
   } else {
     cocaInsertPinnedProducts();
   }
@@ -1563,6 +1834,7 @@
   // without re-running scripts; resync UI state on pageshow.
   window.addEventListener('pageshow', (event) => {
     cocaSyncAllFiltersFromUrl();
+    cocaInitInfiniteCollectionScroll();
 
     // `pageshow` also fires on first load; only re-run on bfcache back/forward restores.
     const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation') || [])[0];
@@ -1629,6 +1901,12 @@
       "id": "filter_label_price",
       "label": "Price label",
       "default": "價格"
+    },
+    {
+      "type": "text",
+      "id": "loading_more_label",
+      "label": "Loading more label",
+      "default": "載入更多商品中..."
     },
     {
       "type": "link_list",

@@ -345,9 +345,9 @@ cart-drawer-items {
   }
 }
 
-.cart-drawer__footer > * + * {
+/* .cart-drawer__footer > * + * {
   margin-top: 1rem;
-}
+} */
 
 .cart-drawer .totals {
   justify-content: space-between;
@@ -539,6 +539,14 @@ cart-drawer-items {
 .cart-promo-status__next strong {
   color: #111;
   font-weight: 600;
+}
+
+.cart-promo-status__next--pending {
+  color: #8f8f8f;
+}
+
+.cart-promo-status__next--pending strong {
+  color: #666;
 }
 
 .cart-drawer .product-option dd {

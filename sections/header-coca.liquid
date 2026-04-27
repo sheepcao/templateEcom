@@ -244,6 +244,7 @@
 <script>
   function cocaToggleDrawerCategory(category) {
     if (!category) return;
+    if (!category.classList) return;
 
     const submenu = category.querySelector('.coca-drawer__submenu');
     const titleButton = category.querySelector('.coca-drawer__category-title--button');
@@ -352,7 +353,7 @@
   // Mobile floating header on scroll
   (function initCocaMobileFloatingHeader() {
     const mobileWrapper = document.querySelector('.coca-header-wrapper--mobile');
-    if (!mobileWrapper) return;
+    if (!mobileWrapper || !mobileWrapper.classList) return;
 
     let stickyStartY = 0;
     let ticking = false;

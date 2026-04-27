@@ -258,14 +258,16 @@
   }
 
   // Show/hide back to top button
-  window.addEventListener('scroll', function() {
-    const backtop = document.getElementById('coca-backtop');
-    if (window.pageYOffset > 300) {
-      backtop.classList.add('visible');
-    } else {
-      backtop.classList.remove('visible');
-    }
-  });
+  const cocaBacktopButton = document.getElementById('coca-backtop');
+  if (cocaBacktopButton) {
+    window.addEventListener('scroll', function() {
+      if (window.pageYOffset > 300) {
+        cocaBacktopButton.classList.add('visible');
+      } else {
+        cocaBacktopButton.classList.remove('visible');
+      }
+    });
+  }
 </script>
 
 {% schema %}

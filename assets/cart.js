@@ -165,6 +165,18 @@ class CartItems extends HTMLElement {
       ].filter((section) => section.section);
     }
 
+    syncCustomCartCount(itemCount) {
+      if (typeof window.cocaUpdateCartCount === 'function') {
+        window.cocaUpdateCartCount(itemCount);
+        return;
+      }
+
+      document.querySelectorAll('.coca-cart-count').forEach((element) => {
+        element.textContent = itemCount;
+        element.style.display = itemCount > 0 ? '' : 'none';
+      });
+    }
+
     updateQuantity(line, quantity, event, name, variantId) {
       const isRemoveAction = !!event.currentTarget?.closest('cart-remove-button');
       const eventTarget = isRemoveAction ? 'clear' : 'change';
@@ -208,6 +220,7 @@ class CartItems extends HTMLElement {
 
             if (cartFooter) cartFooter.classList.toggle('is-empty', parsedState.item_count === 0);
             if (cartDrawerWrapper) cartDrawerWrapper.classList.toggle('is-empty', parsedState.item_count === 0);
+            this.syncCustomCartCount(parsedState.item_count);
 
             this.getSectionsToRender().forEach((section) => {
               const container = document.getElementById(section.id);
