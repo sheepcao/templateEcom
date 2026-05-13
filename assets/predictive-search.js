@@ -176,36 +176,93 @@ class PredictiveSearch extends SearchForm {
       return;
     }
 
-    fetch(`${routes.predictive_search_url}?q=${encodeURIComponent(searchTerm)}&section_id=predictive-search`, {
+    // Use official Shopify Predictive Search JSON API
+    fetch(`/search/suggest.json?q=${encodeURIComponent(searchTerm)}&resources[type]=product,article,page&resources[limit]=10`, {
       signal: this.abortController.signal,
     })
       .then((response) => {
         if (!response.ok) {
-          var error = new Error(response.status);
           this.close();
-          throw error;
+          return null;
         }
-
-        return response.text();
+        return response.json();
       })
-      .then((text) => {
-        const resultsMarkup = new DOMParser()
-          .parseFromString(text, 'text/html')
-          .querySelector('#shopify-section-predictive-search').innerHTML;
-        // Save bandwidth keeping the cache in all instances synced
+      .then((data) => {
+        if (!data) return;
+        const resultsMarkup = this.buildResultsMarkup(data);
         this.allPredictiveSearchInstances.forEach((predictiveSearchInstance) => {
           predictiveSearchInstance.cachedResults[queryKey] = resultsMarkup;
         });
         this.renderSearchResults(resultsMarkup);
       })
-      .catch((error) => {
-        if (error?.code === 20) {
-          // Code 20 means the call was aborted
-          return;
-        }
+      .catch(() => {
         this.close();
-        throw error;
       });
+  }
+
+  buildResultsMarkup(data) {
+    const resources = data.resources?.results || {};
+    const products = resources.products || [];
+    const articles = resources.articles || [];
+    const pages = resources.pages || [];
+    const query = data.query || '';
+
+    let html = '<div class="predictive-search__results" role="listbox">';
+
+    products.forEach((product) => {
+      const image = product.image
+        ? `<div class="predictive-search__item-image"><img src="${product.image}" alt="${this.escapeHtml(product.title)}" width="50" height="50" loading="lazy"></div>`
+        : '';
+      const price = product.price
+        ? `<span class="predictive-search__item-price">${product.price}</span>`
+        : '';
+      html += `
+        <a href="${product.url}" class="predictive-search__item link link--text" role="option" tabindex="-1">
+          ${image}
+          <div class="predictive-search__item-content">
+            <span class="predictive-search__item-title">${this.escapeHtml(product.title)}</span>
+            ${price}
+          </div>
+        </a>`;
+    });
+
+    articles.forEach((article) => {
+      const image = article.image
+        ? `<div class="predictive-search__item-image"><img src="${article.image}" alt="${this.escapeHtml(article.title)}" width="50" height="50" loading="lazy"></div>`
+        : '';
+      html += `
+        <a href="${article.url}" class="predictive-search__item link link--text" role="option" tabindex="-1">
+          ${image}
+          <div class="predictive-search__item-content">
+            <span class="predictive-search__item-title">${this.escapeHtml(article.title)}</span>
+          </div>
+        </a>`;
+    });
+
+    pages.forEach((page) => {
+      html += `
+        <a href="${page.url}" class="predictive-search__item link link--text" role="option" tabindex="-1">
+          <div class="predictive-search__item-content">
+            <span class="predictive-search__item-title">${this.escapeHtml(page.title)}</span>
+          </div>
+        </a>`;
+    });
+
+    if (query) {
+      html += `
+        <a href="/search?q=${encodeURIComponent(query)}" class="predictive-search__item predictive-search__item--term link link--text" role="option" tabindex="-1">
+          搜索 "${this.escapeHtml(query)}" 的所有结果
+        </a>`;
+    }
+
+    html += '</div>';
+    return html;
+  }
+
+  escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
   }
 
   setLiveRegionLoadingState() {

@@ -519,23 +519,12 @@
         <!-- Subtotals -->
 
         <div class="cart-drawer__footer" {{ block.shopify_attributes }}>
-          {%- assign gift_threshold = 999 | times: 100 -%}
+          {%- assign gift_threshold = 0 -%}
+          {%- if settings.enable_gift_promo and settings.gift_threshold > 0 -%}
+            {%- assign gift_threshold = settings.gift_threshold | times: 100 -%}
+          {%- endif -%}
           {%- assign free_shipping_threshold = settings.free_shipping_threshold | times: 100 -%}
           {%- assign promo_rules = settings.promo_rules | split: ',' -%}
-          {%- assign first_promo_rule = promo_rules[0] | strip | split: '-' -%}
-          {%- assign second_promo_rule = promo_rules[1] | strip | split: '-' -%}
-          {%- assign discount_300_threshold = 0 -%}
-          {%- assign discount_300_amount = 0 -%}
-          {%- assign discount_500_threshold = 0 -%}
-          {%- assign discount_500_amount = 0 -%}
-          {%- if first_promo_rule.size >= 2 -%}
-            {%- assign discount_300_threshold = first_promo_rule[0] | strip | times: 100 -%}
-            {%- assign discount_300_amount = first_promo_rule[1] | strip | times: 100 -%}
-          {%- endif -%}
-          {%- if second_promo_rule.size >= 2 -%}
-            {%- assign discount_500_threshold = second_promo_rule[0] | strip | times: 100 -%}
-            {%- assign discount_500_amount = second_promo_rule[1] | strip | times: 100 -%}
-          {%- endif -%}
           {%- assign subtotal_price = 0 -%}
           {%- assign promo_eligible_total = 0 -%}
           {%- assign original_total = 0 -%}
@@ -566,44 +555,106 @@
           {%- assign cart_currency_code = cart.currency.iso_code | default: localization.country.currency.iso_code -%}
 
           {%- liquid
+            assign highest_discount_threshold = 0
+            assign highest_discount_amount_cents = 0
+            assign highest_discount_rate_percent = 0
+            assign highest_discount_type = ''
+            for promo_rule in promo_rules
+              assign promo_rule_text = promo_rule | strip
+              if promo_rule_text == blank
+                continue
+              endif
+              assign promo_rule_parts = promo_rule_text | split: '-'
+              assign promo_rule_type = 'amount'
+              if promo_rule_text contains '*'
+                assign promo_rule_parts = promo_rule_text | split: '*'
+                assign promo_rule_type = 'percent'
+              endif
+              if promo_rule_parts.size >= 2
+                assign promo_threshold_cents = promo_rule_parts[0] | strip | times: 100
+                if promo_threshold_cents > 0 and promo_eligible_total >= promo_threshold_cents
+                  if promo_rule_type == 'percent'
+                    assign promo_rate_percent = promo_rule_parts[1] | strip | times: 100 | round
+                    if promo_threshold_cents >= highest_discount_threshold
+                      assign highest_discount_threshold = promo_threshold_cents
+                      assign highest_discount_amount_cents = 0
+                      assign highest_discount_rate_percent = promo_rate_percent
+                      assign highest_discount_type = 'percent'
+                    endif
+                  else
+                    assign promo_amount_cents = promo_rule_parts[1] | strip | times: 100
+                    if promo_threshold_cents >= highest_discount_threshold
+                      assign highest_discount_threshold = promo_threshold_cents
+                      assign highest_discount_amount_cents = promo_amount_cents
+                      assign highest_discount_rate_percent = 0
+                      assign highest_discount_type = 'amount'
+                    endif
+                  endif
+                endif
+              endif
+            endfor
             assign highest_discount_promo_text = ''
+            assign show_gift_promo = false
+            assign show_free_shipping_promo = false
+            assign show_discount_promo = false
+            assign discount_before_shipping = false
             assign free_shipping_remaining = free_shipping_threshold | minus: promo_eligible_total
             if free_shipping_remaining < 0
               assign free_shipping_remaining = 0
             endif
-            if discount_500_threshold > 0 and promo_eligible_total >= discount_500_threshold
-              assign highest_discount_threshold_display = discount_500_threshold | divided_by: 100
-              assign highest_discount_amount_display = discount_500_amount | divided_by: 100
+            if gift_threshold > 0 and promo_eligible_total >= gift_threshold
+              assign show_gift_promo = true
+            endif
+            if free_shipping_threshold > 0 and promo_eligible_total >= free_shipping_threshold
+              assign show_free_shipping_promo = true
+            endif
+            if highest_discount_threshold > 0
+              assign highest_discount_threshold_display = highest_discount_threshold | divided_by: 100
               assign highest_discount_promo_text = '滿 '
               assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_threshold_display
-              assign highest_discount_promo_text = highest_discount_promo_text | append: ' 現折 '
-              assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_amount_display
-            elsif discount_300_threshold > 0 and promo_eligible_total >= discount_300_threshold
-              assign highest_discount_threshold_display = discount_300_threshold | divided_by: 100
-              assign highest_discount_amount_display = discount_300_amount | divided_by: 100
-              assign highest_discount_promo_text = '滿 '
-              assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_threshold_display
-              assign highest_discount_promo_text = highest_discount_promo_text | append: ' 現折 '
-              assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_amount_display
+              if highest_discount_type == 'percent'
+                assign highest_discount_fold_display = highest_discount_rate_percent
+                assign highest_discount_fold_modulo = highest_discount_fold_display | modulo: 10
+                if highest_discount_fold_modulo == 0
+                  assign highest_discount_fold_display = highest_discount_fold_display | divided_by: 10
+                endif
+                assign highest_discount_promo_text = highest_discount_promo_text | append: ' 全單 '
+                assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_fold_display
+                assign highest_discount_promo_text = highest_discount_promo_text | append: '折'
+              else
+                assign highest_discount_amount_display = highest_discount_amount_cents | divided_by: 100
+                assign highest_discount_promo_text = highest_discount_promo_text | append: ' 現折 '
+                assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_amount_display
+              endif
+              assign show_discount_promo = true
+              if show_free_shipping_promo == false or free_shipping_threshold <= 0 or highest_discount_threshold < free_shipping_threshold
+                assign discount_before_shipping = true
+              endif
             endif
           -%}
 
-          {%- if promo_eligible_total >= gift_threshold or promo_eligible_total >= free_shipping_threshold or highest_discount_promo_text != blank or free_shipping_remaining > 0 -%}
+          {%- if show_gift_promo or show_free_shipping_promo or show_discount_promo or free_shipping_remaining > 0 -%}
             <div class="cart-promo-status" aria-label="购物车优惠门槛">
               <ul class="cart-promo-status__list">
-                {%- if promo_eligible_total >= gift_threshold -%}
+                {%- if show_gift_promo -%}
                   <li class="cart-promo-status__item is-complete">
-                    <span class="cart-promo-status__text">滿 999 元即可獲贈精美禮品一份</span>
+                    <span class="cart-promo-status__text">滿 {{ gift_threshold | divided_by: 100 }} 元即可獲贈精美禮品一份</span>
                     <span class="cart-promo-status__icon is-complete"></span>
                   </li>
                 {%- endif -%}
-                {%- if promo_eligible_total >= free_shipping_threshold -%}
+                {%- if show_discount_promo and discount_before_shipping -%}
+                  <li class="cart-promo-status__item is-complete">
+                    <span class="cart-promo-status__text">{{ highest_discount_promo_text }}</span>
+                    <span class="cart-promo-status__icon is-complete"></span>
+                  </li>
+                {%- endif -%}
+                {%- if show_free_shipping_promo -%}
                   <li class="cart-promo-status__item is-complete">
                     <span class="cart-promo-status__text">滿 {{ free_shipping_threshold | divided_by: 100 }} 免運費</span>
                     <span class="cart-promo-status__icon is-complete"></span>
                   </li>
                 {%- endif -%}
-                {%- if highest_discount_promo_text != blank -%}
+                {%- if show_discount_promo and discount_before_shipping == false -%}
                   <li class="cart-promo-status__item is-complete">
                     <span class="cart-promo-status__text">{{ highest_discount_promo_text }}</span>
                     <span class="cart-promo-status__icon is-complete"></span>

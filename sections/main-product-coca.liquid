@@ -22,6 +22,7 @@
   assign shipping_returns_preview = shipping_returns_content | newline_to_br | replace: '<br />', ' ' | strip_html | strip
   assign label_shipping_info = section.settings.shipping_info_title | default: 'Delivery information'
   assign shipping_info_content = section.settings.shipping_info_content | default: 'Ships within 3-5 business days after order confirmation. Free shipping on orders over 11,000 JPY.'
+  assign label_all_images_more = section.settings.all_images_more_label | default: 'VIEW MORE'
   assign nav_tab_1_label = section.settings.nav_tab_1_label | default: '詳細說明'
   assign nav_tab_2_label = section.settings.nav_tab_2_label | default: '購買須知'
   assign nav_tab_3_label = section.settings.nav_tab_3_label | default: '相關推薦'
@@ -105,6 +106,14 @@
       margin-top: 40px;
     }
 
+    body.coca-header-drawer-open .coca-product__nav-container.sticky-nav .coca-product__nav-tabs {
+      display: none;
+    }
+
+    body.coca-header-drawer-open .coca-product__actions-shell.is-fixed-bottom .coca-product__actions {
+      display: none;
+    }
+
     .coca-product__nav-container.sticky-nav {
       min-height: var(--coca-product-nav-height, 64px);
     }
@@ -161,6 +170,62 @@
     width: 100%;
     height: auto;
     display: block;
+  }
+
+  .coca-product__full-image.is-hidden-by-default {
+    display: none;
+  }
+
+  .coca-product__all-images.is-expanded .coca-product__full-image.is-hidden-by-default {
+    display: block;
+  }
+
+  .coca-product__all-images-more {
+    display: flex;
+    justify-content: center;
+    padding: 16px 0 20px;
+    border-top: 1px solid #e5e5e5;
+  }
+
+  .coca-product__all-images.is-expanded .coca-product__all-images-more {
+    display: none;
+  }
+
+  .coca-product__all-images-more-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 156px;
+    min-height: 42px;
+    padding: 0 24px;
+    border: 1px solid #bdbdbd;
+    border-radius: 999px;
+    background: #fff;
+    color: #111;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .coca-product__all-images-more-btn .icon {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+
+  .coca-product__size-pics {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .coca-product__size-pic {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
   }
 
 {%- endstyle -%}
@@ -526,6 +591,9 @@
             </div>
             <div class="coca-product__accordion-content">
               <div class="coca-product__accordion-body">
+                {%- if product.metafields.custom.unit-notes != blank -%}
+                <p class="coca-product__size-note">{{ product.metafields.custom.unit-notes }}</p>
+                {%- endif -%}
                 {%- assign has_size_pic = false -%}
                 {%- for raw_url in size_pic_list -%}
                   {%- assign url = raw_url | strip -%}
@@ -623,11 +691,23 @@
           <span class="coca-product__details-mobile-anchor" data-coca-details-mobile-anchor></span>
 
           {%- if product.images.size > 0 -%}
-            <div class="coca-product__all-images" id="{{ nav_tab_1_id | escape }}">
+            {%- assign collapse_all_images = false -%}
+            {%- if product.images.size >= 10 -%}
+              {%- assign collapse_all_images = true -%}
+            {%- endif -%}
+            <div class="coca-product__all-images{% if collapse_all_images %} is-collapsed{% endif %}" id="{{ nav_tab_1_id | escape }}">
               {%- for image in product.images -%}
-                <div class="coca-product__full-image">
+                <div class="coca-product__full-image{% if collapse_all_images and forloop.index > 4 %} is-hidden-by-default{% endif %}">
                   <img src="{{ image | image_url: width: 1200 }}" alt="{{ image.alt | escape }}" loading="lazy" />
                 </div>
+                {%- if collapse_all_images and forloop.index == 4 -%}
+                  <div class="coca-product__all-images-more">
+                    <button type="button" class="coca-product__all-images-more-btn" data-coca-all-images-more>
+                      <span>{{ label_all_images_more }}</span>
+                      <span class="coca-product__all-images-more-icon">{%- render 'coca-icon', icon: 'chevron-down' -%}</span>
+                    </button>
+                  </div>
+                {%- endif -%}
               {%- endfor -%}
             </div>
           {%- endif -%}
@@ -1385,6 +1465,107 @@
     });
   })();
 
+  (function initCocaProductAccordionHeightSync() {
+    const refreshAccordionHeights = () => {
+      document.querySelectorAll('.coca-product__accordion-item.active').forEach((item) => {
+        const content = item.querySelector('.coca-product__accordion-content');
+        if (!content) return;
+        content.style.maxHeight = `${content.scrollHeight}px`;
+      });
+    };
+
+    const scheduleRefresh = () => {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(refreshAccordionHeights);
+      });
+    };
+
+    scheduleRefresh();
+    window.addEventListener('load', scheduleRefresh, { once: true });
+    window.addEventListener('resize', scheduleRefresh);
+
+    document.querySelectorAll('.coca-product__accordion-content img').forEach((img) => {
+      if (img.complete) return;
+      img.addEventListener('load', scheduleRefresh, { once: true });
+    });
+
+    if (typeof ResizeObserver === 'function') {
+      const resizeObserver = new ResizeObserver(() => {
+        scheduleRefresh();
+      });
+
+      document.querySelectorAll('.coca-product__accordion-body').forEach((body) => {
+        resizeObserver.observe(body);
+      });
+    }
+  })();
+
+  (function syncCocaProductUiWithHeaderDrawer() {
+    const syncDrawerState = () => {
+      const headerDrawerOpen = !!document.querySelector('.coca-drawer.active');
+      document.body.classList.toggle('coca-header-drawer-open', headerDrawerOpen);
+    };
+
+    const bindDrawerObserver = () => {
+      const drawers = document.querySelectorAll('.coca-drawer');
+      if (!drawers.length) return false;
+
+      syncDrawerState();
+
+      const observer = new MutationObserver(syncDrawerState);
+      drawers.forEach((drawer) => {
+        observer.observe(drawer, { attributes: true, attributeFilter: ['class'] });
+      });
+
+      document.querySelectorAll('.coca-drawer-overlay').forEach((overlay) => {
+        observer.observe(overlay, { attributes: true, attributeFilter: ['class'] });
+      });
+
+      return true;
+    };
+
+    if (!bindDrawerObserver()) {
+      window.requestAnimationFrame(bindDrawerObserver);
+      window.addEventListener('load', bindDrawerObserver, { once: true });
+    }
+  })();
+
+  (function initCocaAllImagesMore() {
+    document.querySelectorAll('.coca-product__all-images').forEach((container) => {
+      const moreButton = container.querySelector('[data-coca-all-images-more]');
+      if (!moreButton) return;
+
+      moreButton.addEventListener('click', () => {
+        container.classList.add('is-expanded');
+      });
+    });
+  })();
+
+  (function initCocaSizePicScale() {
+    const sizePics = document.querySelectorAll('.coca-product__size-pic');
+    if (!sizePics.length) return;
+
+    const applyHalfNaturalWidth = (img) => {
+      if (!img || !img.naturalWidth) return;
+      img.style.width = `${img.naturalWidth / 2}px`;
+      img.style.maxWidth = '100%';
+      img.style.height = 'auto';
+      window.requestAnimationFrame(() => {
+        if (typeof cocaInitAccordionHeights === 'function') {
+          cocaInitAccordionHeights();
+        }
+      });
+    };
+
+    sizePics.forEach((img) => {
+      if (img.complete) {
+        applyHalfNaturalWidth(img);
+      } else {
+        img.addEventListener('load', () => applyHalfNaturalWidth(img), { once: true });
+      }
+    });
+  })();
+
   cocaApplyVariantFromUrl();
   updateVariant();
   cocaShouldSyncVariantUrl = true;
@@ -1552,6 +1733,12 @@
       "label": "Third tab target ID",
       "default": "recommended_products",
       "info": "Use a section ID or a product template section key, such as recommended_products."
+    },
+    {
+      "type": "text",
+      "id": "all_images_more_label",
+      "label": "All images more label",
+      "default": "VIEW MORE"
     },
     {
       "type": "header",

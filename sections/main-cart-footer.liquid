@@ -2,6 +2,7 @@
 {{ 'component-totals.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 {{ 'card-product-coca.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'cart-store-picker.js' | asset_url }}" defer="defer"></script>
 
 {%- style -%}
   .section-{{ section.id }}-padding {
@@ -214,6 +215,880 @@
     width: calc(100% - 4.8rem);
     max-width: 54rem;
     margin-inline: auto;
+  }
+
+  #main-cart-footer .cart-shipping-selector {
+    margin: 0 auto 2rem;
+    margin-top: 28px;
+    color: #111;
+    text-align: left;
+  }
+
+  #main-cart-footer .cart-shipping-selector__title {
+    margin: 0;
+    font-size: 2.4rem;
+    line-height: 1.1;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  #main-cart-footer .cart-shipping-selector__subtitle {
+    margin: 0.8rem 0 1.8rem;
+    color: #666;
+    font-size: 1.3rem;
+    line-height: 1.5;
+  }
+
+  #main-cart-footer .cart-shipping-selector__options {
+    border: 1px solid #e5e5e5;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  #main-cart-footer .cart-shipping-selector__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    border-left: 3px solid transparent;
+    transition: background-color 0.2s ease, border-left-color 0.2s ease;
+    padding: 1.6rem;
+  }
+
+  #main-cart-footer .cart-shipping-selector__option + .cart-shipping-selector__option {
+    border-top: 1px solid #e5e5e5;
+  }
+
+  #main-cart-footer .cart-shipping-selector__option.is-selected {
+    background: #f8f9fa;
+    border-left-color: #2563eb;
+  }
+
+  #main-cart-footer .cart-shipping-selector__label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  #main-cart-footer .cart-shipping-selector__label-text {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    color: #111;
+    font-size: 1.5rem;
+    line-height: 1.35;
+    font-weight: 500;
+  }
+
+  #main-cart-footer .cart-shipping-selector__action {
+    display: none;
+    flex-shrink: 0;
+    margin-right: 0;
+    padding: 0.8rem 1.6rem;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    background: #fff;
+    color: #2563eb;
+    font: inherit;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+
+  #main-cart-footer .cart-shipping-selector__action:hover {
+    background: #2563eb;
+    color: #fff;
+  }
+
+  #main-cart-footer .cart-shipping-selector__option.is-selected .cart-shipping-selector__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #main-cart-footer .cart-shipping-selector__detail {
+    display: grid;
+    gap: 1.2rem;
+    padding: 1.4rem 0 0;
+  }
+
+  #main-cart-footer .cart-shipping-selector__detail[hidden] {
+    display: none;
+  }
+
+  #main-cart-footer .cart-shipping-selector__field {
+    margin: 0;
+  }
+
+  #main-cart-footer .cart-shipping-selector__home-field {
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  #main-cart-footer [data-shipping-store-field][hidden],
+  #main-cart-footer [data-shipping-home-field][hidden] {
+    display: none !important;
+  }
+
+  #main-cart-footer .cart-shipping-selector__field + .cart-shipping-selector__field {
+    margin-top: 1.2rem;
+  }
+
+  #main-cart-footer .cart-shipping-selector__field .field__input {
+    background: #fff;
+  }
+
+  #main-cart-footer .cart-shipping-selector__field textarea.field__input {
+    min-height: 12rem;
+  }
+
+  #main-cart-footer .cart-shipping-selector__hint {
+    margin: 0;
+    color: #666;
+    font-size: 1.3rem;
+    line-height: 1.5;
+  }
+
+  #main-cart-footer .cart-shipping-selector__hint.is-error {
+    color: #dc2626;
+    font-weight: 500;
+  }
+
+  #main-cart-footer .cart-shipping-selector__selected-card {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1.6rem;
+    border: 1px solid #d5d8dc;
+    border-radius: 0;
+    background: #f8f8f8;
+  }
+
+  #main-cart-footer .cart-shipping-selector__selected-card.is-empty {
+    background: #fff;
+    border-style: solid;
+  }
+
+  #main-cart-footer .cart-shipping-selector__selected-card.is-error {
+    border-color: #dc2626;
+    background: #fef2f2;
+  }
+
+  #main-cart-footer .cart-shipping-selector__option.is-error {
+    background: #fef2f2;
+    border-left-color: #dc2626;
+  }
+
+  #main-cart-footer .cart-shipping-selector__action.is-error {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-color: #dc2626;
+    color: #dc2626;
+  }
+
+  #main-cart-footer .cart-shipping-selector__field .field__input.is-error {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 1px #dc2626;
+  }
+
+  #main-cart-footer .cart-shipping-selector__selected-title {
+    margin: 0;
+    color: #111;
+    font-size: 1.6rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  #main-cart-footer .cart-shipping-selector__selected-meta {
+    margin: 0;
+    color: #666;
+    font-size: 1.3rem;
+    line-height: 1.4;
+  }
+
+  #main-cart-footer .cart-shipping-selector__selected-address {
+    margin: 0;
+    color: #222;
+    font-size: 1.4rem;
+    line-height: 1.55;
+    word-break: break-word;
+  }
+
+  #main-cart-footer .cart-store-picker {
+    position: fixed;
+    inset: 0;
+    z-index: 10002;
+    display: flex;
+    justify-content: flex-end;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #main-cart-footer .cart-store-picker.is-open {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  #main-cart-footer .cart-store-picker__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(17, 17, 17, 0.28);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  #main-cart-footer .cart-store-picker.is-open .cart-store-picker__overlay {
+    opacity: 1;
+  }
+
+  #main-cart-footer .cart-store-picker__panel {
+    position: relative;
+    width: min(72rem, 100vw);
+    height: 100%;
+    background: #fff;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -16px 0 36px rgba(0, 0, 0, 0.08);
+    outline: none;
+  }
+
+  #main-cart-footer .cart-store-picker.is-open .cart-store-picker__panel {
+    transform: translateX(0);
+  }
+
+  #main-cart-footer .cart-store-picker__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.2rem;
+    padding: 2.4rem 2.4rem 1.6rem;
+    border-bottom: 1px solid #dcdcdc;
+  }
+
+  #main-cart-footer .cart-store-picker__header-main {
+    min-width: 0;
+  }
+
+  #main-cart-footer .cart-store-picker__title {
+    margin: 0;
+    color: #111;
+    font-size: 2.4rem;
+    line-height: 1.1;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  #main-cart-footer .cart-store-picker__status {
+    margin: 0.8rem 0 0;
+    color: #666;
+    font-size: 1.3rem;
+    line-height: 1.5;
+  }
+
+  #main-cart-footer .cart-store-picker__close {
+    border: 0;
+    background: transparent;
+    color: #111;
+    width: 4.4rem;
+    height: 4.4rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  #main-cart-footer .cart-store-picker__close svg {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  #main-cart-footer .cart-store-picker__tabs {
+    display: flex;
+    gap: 1.2rem;
+    padding: 0 2.4rem;
+    border-bottom: 1px solid #dcdcdc;
+  }
+
+  #main-cart-footer .cart-store-picker__tab {
+    position: relative;
+    padding: 1.5rem 0 1.3rem;
+    border: 0;
+    background: transparent;
+    color: #777;
+    font: inherit;
+    font-size: 1.4rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+
+  #main-cart-footer .cart-store-picker__tab.is-active {
+    color: #111;
+  }
+
+  #main-cart-footer .cart-store-picker__tab.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: #111;
+  }
+
+  #main-cart-footer .cart-store-picker__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2rem 2.4rem 2.8rem;
+    background: #fff;
+  }
+
+  #main-cart-footer .cart-store-picker__search {
+    margin-bottom: 1.6rem;
+  }
+
+  #main-cart-footer .cart-store-picker__search-input {
+    width: 100%;
+    min-height: 5.2rem;
+    padding: 1.4rem 1.6rem;
+    border: 1px solid #d5d8dc;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    font: inherit;
+    font-size: 1.6rem;
+    line-height: 1.4;
+  }
+
+  #main-cart-footer .cart-store-picker__step + .cart-store-picker__step {
+    margin-top: 1.6rem;
+  }
+
+  #main-cart-footer .cart-store-picker__step-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 5.6rem;
+    padding: 1.2rem 1.6rem;
+    border: 1px solid #d5d8dc;
+    background: #fff;
+    color: #111;
+    font: inherit;
+    font-size: 1.6rem;
+    line-height: 1.35;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  #main-cart-footer .cart-store-picker__step-title-content {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  #main-cart-footer .cart-store-picker__step-label {
+    display: block;
+  }
+
+  #main-cart-footer .cart-store-picker__step-summary {
+    display: block;
+    color: #666;
+    font-size: 1.3rem;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  #main-cart-footer .cart-store-picker__step-icon {
+    flex-shrink: 0;
+    margin-left: 1.2rem;
+    color: #666;
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  #main-cart-footer .cart-store-picker__step-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 1.2rem;
+    padding: 1.6rem;
+    border-inline: 1px solid #d5d8dc;
+    border-bottom: 1px solid #d5d8dc;
+    background: #f3f3f3;
+  }
+
+  #main-cart-footer .cart-store-picker__step-body[hidden] {
+    display: none !important;
+  }
+
+  #main-cart-footer .cart-store-picker__choice {
+    min-height: 5.8rem;
+    padding: 1.2rem 1.4rem;
+    border: 1px solid #e1e1e1;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    font: inherit;
+    font-size: 1.6rem;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  #main-cart-footer .cart-store-picker__choice.is-active {
+    border-color: #111;
+    background: #fff;
+  }
+
+  #main-cart-footer .cart-store-picker__results {
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  #main-cart-footer .cart-store-picker__store {
+    width: 100%;
+    padding: 1.6rem;
+    border: 1px solid #d5d8dc;
+    background: #fff;
+    color: #111;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  #main-cart-footer .cart-store-picker__store:hover,
+  #main-cart-footer .cart-store-picker__choice:hover,
+  #main-cart-footer .cart-store-picker__search-input:focus,
+  #main-cart-footer .cart-shipping-selector__action:hover {
+    border-color: #111;
+  }
+
+  #main-cart-footer .cart-store-picker__store-title {
+    font-size: 1.6rem;
+    line-height: 1.35;
+    font-weight: 600;
+  }
+
+  #main-cart-footer .cart-store-picker__store-meta {
+    margin-top: 0.5rem;
+    color: #666;
+    font-size: 1.3rem;
+    line-height: 1.4;
+  }
+
+  #main-cart-footer .cart-store-picker__store-address {
+    margin-top: 0.8rem;
+    color: #222;
+    font-size: 1.4rem;
+    line-height: 1.55;
+    word-break: break-word;
+  }
+
+  #main-cart-footer .cart-store-picker__empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 1.2rem 0;
+    color: #666;
+    font-size: 1.4rem;
+    line-height: 1.55;
+    text-align: center;
+  }
+
+  body > .cart-store-picker {
+    position: fixed;
+    inset: 0;
+    z-index: 10002;
+    display: flex;
+    justify-content: flex-end;
+    visibility: hidden;
+    pointer-events: none;
+    height: 100dvh;
+  }
+
+  body > .cart-store-picker.is-open {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  body > .cart-store-picker .cart-store-picker__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(17, 17, 17, 0.28);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  body > .cart-store-picker.is-open .cart-store-picker__overlay {
+    opacity: 1;
+  }
+
+  body > .cart-store-picker .cart-store-picker__panel {
+    position: relative;
+    width: min(72rem, 100vw);
+    max-width: 100vw;
+    height: 100dvh;
+    background: #fff;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -16px 0 36px rgba(0, 0, 0, 0.08);
+    outline: none;
+  }
+
+  body > .cart-store-picker.is-open .cart-store-picker__panel {
+    transform: translateX(0);
+  }
+
+  body > .cart-store-picker .cart-store-picker__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.2rem;
+    padding: 2.4rem 2.4rem 1.6rem;
+    border-bottom: 1px solid #dcdcdc;
+    background: #fff;
+  }
+
+  body > .cart-store-picker .cart-store-picker__header-main {
+    min-width: 0;
+  }
+
+  body > .cart-store-picker .cart-store-picker__title {
+    margin: 0;
+    color: #111;
+    font-size: 2.4rem;
+    line-height: 1.1;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  body > .cart-store-picker .cart-store-picker__status {
+    margin: 0.8rem 0 0;
+    color: #666;
+    font-size: 1.3rem;
+    line-height: 1.5;
+  }
+
+  body > .cart-store-picker .cart-store-picker__close {
+    border: 0;
+    background: transparent;
+    color: #111;
+    width: 4.4rem;
+    height: 4.4rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  body > .cart-store-picker .cart-store-picker__close svg {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  body > .cart-store-picker .cart-store-picker__tabs {
+    display: flex;
+    gap: 1.2rem;
+    padding: 0 2.4rem;
+    border-bottom: 1px solid #dcdcdc;
+    background: #fff;
+  }
+
+  body > .cart-store-picker .cart-store-picker__tab {
+    position: relative;
+    padding: 1.5rem 0 1.3rem;
+    border: 0;
+    background: transparent;
+    color: #777;
+    font: inherit;
+    font-size: 1.4rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+
+  body > .cart-store-picker .cart-store-picker__tab.is-active {
+    color: #111;
+  }
+
+  body > .cart-store-picker .cart-store-picker__tab.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: #111;
+  }
+
+  body > .cart-store-picker .cart-store-picker__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2rem 2.4rem 2.8rem;
+    background: #fff;
+  }
+
+  body > .cart-store-picker .cart-store-picker__search {
+    margin-bottom: 1.6rem;
+  }
+
+  body > .cart-store-picker .cart-store-picker__search-input {
+    width: 100%;
+    min-height: 5.2rem;
+    padding: 1.4rem 1.6rem;
+    border: 1px solid #d5d8dc;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    font: inherit;
+    font-size: 1.6rem;
+    line-height: 1.4;
+  }
+
+  body > .cart-store-picker .cart-store-picker__step + .cart-store-picker__step {
+    margin-top: 1.6rem;
+  }
+
+  body > .cart-store-picker .cart-store-picker__step-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 5.6rem;
+    padding: 1.2rem 1.6rem;
+    border: 1px solid #d5d8dc;
+    background: #fff;
+    color: #111;
+    font: inherit;
+    font-size: 1.6rem;
+    line-height: 1.35;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  body > .cart-store-picker .cart-store-picker__step-title-content {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  body > .cart-store-picker .cart-store-picker__step-label {
+    display: block;
+  }
+
+  body > .cart-store-picker .cart-store-picker__step-summary {
+    display: block;
+    color: #666;
+    font-size: 1.3rem;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  body > .cart-store-picker .cart-store-picker__step-icon {
+    flex-shrink: 0;
+    margin-left: 1.2rem;
+    color: #666;
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  body > .cart-store-picker .cart-store-picker__step-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 1.2rem;
+    padding: 1.6rem;
+    border-inline: 1px solid #d5d8dc;
+    border-bottom: 1px solid #d5d8dc;
+    background: #f3f3f3;
+  }
+
+  body > .cart-store-picker .cart-store-picker__step-body[hidden] {
+    display: none !important;
+  }
+
+  body > .cart-store-picker .cart-store-picker__choice {
+    min-height: 5.8rem;
+    padding: 1.2rem 1.4rem;
+    border: 1px solid #e1e1e1;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    font: inherit;
+    font-size: 1.6rem;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  body > .cart-store-picker .cart-store-picker__choice.is-active {
+    border-color: #111;
+    background: #fff;
+  }
+
+  body > .cart-store-picker .cart-store-picker__results {
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  body > .cart-store-picker .cart-store-picker__store {
+    width: 100%;
+    padding: 1.6rem;
+    border: 1px solid #d5d8dc;
+    background: #fff;
+    color: #111;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  body > .cart-store-picker .cart-store-picker__store:hover,
+  body > .cart-store-picker .cart-store-picker__choice:hover,
+  body > .cart-store-picker .cart-store-picker__search-input:focus {
+    border-color: #111;
+  }
+
+  body > .cart-store-picker .cart-store-picker__store-title {
+    font-size: 1.6rem;
+    line-height: 1.35;
+    font-weight: 600;
+  }
+
+  body > .cart-store-picker .cart-store-picker__store-meta {
+    margin-top: 0.5rem;
+    color: #666;
+    font-size: 1.3rem;
+    line-height: 1.4;
+  }
+
+  body > .cart-store-picker .cart-store-picker__store-address {
+    margin-top: 0.8rem;
+    color: #222;
+    font-size: 1.4rem;
+    line-height: 1.55;
+    word-break: break-word;
+  }
+
+  body > .cart-store-picker .cart-store-picker__empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 1.2rem 0;
+    color: #666;
+    font-size: 1.4rem;
+    line-height: 1.55;
+    text-align: center;
+  }
+
+  @media screen and (max-width: 749px) {
+    #main-cart-footer .cart-shipping-selector {
+      margin-bottom: 1.6rem;
+    }
+
+    #main-cart-footer .cart-shipping-selector__title {
+      font-size: 2.2rem;
+    }
+
+    #main-cart-footer .cart-shipping-selector__subtitle {
+      margin-bottom: 1.6rem;
+    }
+
+    #main-cart-footer .cart-shipping-selector__option {
+      gap: 0.6rem;
+    }
+
+    #main-cart-footer .cart-shipping-selector__action {
+      margin: 0 1.2rem 0 0;
+      font-size: 1.1rem;
+    }
+
+    #main-cart-footer .cart-shipping-selector__detail {
+      padding: 1.4rem 0 0;
+    }
+
+    #main-cart-footer .cart-store-picker__header,
+    #main-cart-footer .cart-store-picker__tabs,
+    #main-cart-footer .cart-store-picker__body {
+      padding-inline: 1.6rem;
+    }
+
+    #main-cart-footer .cart-store-picker__tabs {
+      gap: 1.6rem;
+    }
+
+    #main-cart-footer .cart-store-picker__body {
+      padding-top: 1.6rem;
+      padding-bottom: 2rem;
+    }
+
+    #main-cart-footer .cart-store-picker__step-body {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    #main-cart-footer .cart-store-wide-picker__step-body {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    #main-cart-footer .cart-store-picker__choice {
+      min-height: 5.2rem;
+      font-size: 1.5rem;
+    }
+
+    body > .cart-store-picker .cart-store-picker__header,
+    body > .cart-store-picker .cart-store-picker__tabs,
+    body > .cart-store-picker .cart-store-picker__body {
+      padding-inline: 1.6rem;
+    }
+
+    body > .cart-store-picker .cart-store-picker__tabs {
+      gap: 1.6rem;
+    }
+
+    body > .cart-store-picker .cart-store-picker__body {
+      padding-top: 1.6rem;
+      padding-bottom: 2rem;
+    }
+
+    body > .cart-store-picker .cart-store-picker__step-body {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    body > .cart-store-picker .cart-store-one-picker__step-body {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+    body > .cart-store-picker .cart-store-two-picker__step-body {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    body > .cart-store-picker .cart-store-three-picker__step-body {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    body > .cart-store-picker .cart-store-wide-picker__step-body {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    body > .cart-store-picker .cart-store-picker__choice {
+      min-height: 5.2rem;
+      font-size: 1.3rem;
+    }
   }
 
   #main-cart-footer :is([id*='kite' i], [class*='kite' i], [data-app*='kite' i], [data-app-name*='kite' i]) {
@@ -444,27 +1319,74 @@
                       assign cart_level_discount_total_cents = cart_level_discount_total_cents | plus: discount.total_allocated_amount
                     endfor
                     assign cart_total_cents = subtotal_price
-                    assign gift_threshold = 999 | times: 100
+                    assign gift_threshold = 0
+                    if settings.enable_gift_promo and settings.gift_threshold > 0
+                      assign gift_threshold = settings.gift_threshold | times: 100
+                    endif
                     assign free_shipping_threshold = settings.free_shipping_threshold | times: 100
                     assign promo_rules = settings.promo_rules | split: ','
-                    assign first_promo_rule = promo_rules[0] | strip | split: '-'
-                    assign second_promo_rule = promo_rules[1] | strip | split: '-'
-                    assign discount_300_threshold = 0
-                    assign discount_300_amount = 0
-                    assign discount_500_threshold = 0
-                    assign discount_500_amount = 0
-                    if first_promo_rule.size >= 2
-                      assign discount_300_threshold = first_promo_rule[0] | strip | times: 100
-                      assign discount_300_amount = first_promo_rule[1] | strip | times: 100
-                    endif
-                    if second_promo_rule.size >= 2
-                      assign discount_500_threshold = second_promo_rule[0] | strip | times: 100
-                      assign discount_500_amount = second_promo_rule[1] | strip | times: 100
-                    endif
+                    assign highest_discount_threshold = 0
+                    assign highest_discount_amount_cents = 0
+                    assign highest_discount_rate_percent = 0
+                    assign highest_discount_type = ''
+                    assign upcoming_discount_threshold = 0
+                    assign upcoming_discount_amount_cents = 0
+                    assign upcoming_discount_rate_percent = 0
+                    assign upcoming_discount_type = ''
+                    for promo_rule in promo_rules
+                      assign promo_rule_text = promo_rule | strip
+                      if promo_rule_text == blank
+                        continue
+                      endif
+                      assign promo_rule_parts = promo_rule_text | split: '-'
+                      assign promo_rule_type = 'amount'
+                      if promo_rule_text contains '*'
+                        assign promo_rule_parts = promo_rule_text | split: '*'
+                        assign promo_rule_type = 'percent'
+                      endif
+                      if promo_rule_parts.size >= 2
+                        assign promo_threshold_cents = promo_rule_parts[0] | strip | times: 100
+                        if promo_threshold_cents > 0
+                          if promo_rule_type == 'percent'
+                            assign promo_rate_percent = promo_rule_parts[1] | strip | times: 100 | round
+                            if promo_eligible_total_cents >= promo_threshold_cents
+                              if promo_threshold_cents >= highest_discount_threshold
+                                assign highest_discount_threshold = promo_threshold_cents
+                                assign highest_discount_amount_cents = 0
+                                assign highest_discount_rate_percent = promo_rate_percent
+                                assign highest_discount_type = 'percent'
+                              endif
+                            elsif upcoming_discount_threshold == 0 or promo_threshold_cents < upcoming_discount_threshold
+                              assign upcoming_discount_threshold = promo_threshold_cents
+                              assign upcoming_discount_amount_cents = 0
+                              assign upcoming_discount_rate_percent = promo_rate_percent
+                              assign upcoming_discount_type = 'percent'
+                            endif
+                          else
+                            assign promo_amount_cents = promo_rule_parts[1] | strip | times: 100
+                            if promo_eligible_total_cents >= promo_threshold_cents
+                              if promo_threshold_cents >= highest_discount_threshold
+                                assign highest_discount_threshold = promo_threshold_cents
+                                assign highest_discount_amount_cents = promo_amount_cents
+                                assign highest_discount_rate_percent = 0
+                                assign highest_discount_type = 'amount'
+                              endif
+                            elsif upcoming_discount_threshold == 0 or promo_threshold_cents < upcoming_discount_threshold
+                              assign upcoming_discount_threshold = promo_threshold_cents
+                              assign upcoming_discount_amount_cents = promo_amount_cents
+                              assign upcoming_discount_rate_percent = 0
+                              assign upcoming_discount_type = 'amount'
+                            endif
+                          endif
+                        endif
+                      endif
+                    endfor
                     
                     assign next_threshold = 0
                     assign remaining_cents = 0
                     assign next_discount_cents = 0
+                    assign next_discount_rate_percent = 0
+                    assign next_discount_type = ''
                     assign next_reward = ''
                     assign product_discount_total_cents = original_total_cents | minus: product_total_cents
                     if product_discount_total_cents < 0
@@ -476,38 +1398,62 @@
 
                   {%- liquid
                     assign highest_discount_promo_text = ''
-                    if discount_500_threshold > 0 and promo_eligible_total_cents >= discount_500_threshold
-                      assign highest_discount_threshold_display = discount_500_threshold | divided_by: 100
-                      assign highest_discount_amount_display = discount_500_amount | divided_by: 100
+                    assign show_gift_promo = false
+                    assign show_free_shipping_promo = false
+                    assign show_discount_promo = false
+                    assign discount_before_shipping = false
+                    if gift_threshold > 0 and promo_eligible_total_cents >= gift_threshold
+                      assign show_gift_promo = true
+                    endif
+                    if free_shipping_threshold > 0 and promo_eligible_total_cents >= free_shipping_threshold
+                      assign show_free_shipping_promo = true
+                    endif
+                    if highest_discount_threshold > 0
+                      assign highest_discount_threshold_display = highest_discount_threshold | divided_by: 100
                       assign highest_discount_promo_text = '滿 '
                       assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_threshold_display
-                      assign highest_discount_promo_text = highest_discount_promo_text | append: ' 現折 '
-                      assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_amount_display
-                    elsif discount_300_threshold > 0 and promo_eligible_total_cents >= discount_300_threshold
-                      assign highest_discount_threshold_display = discount_300_threshold | divided_by: 100
-                      assign highest_discount_amount_display = discount_300_amount | divided_by: 100
-                      assign highest_discount_promo_text = '滿 '
-                      assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_threshold_display
-                      assign highest_discount_promo_text = highest_discount_promo_text | append: ' 現折 '
-                      assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_amount_display
+                      if highest_discount_type == 'percent'
+                        assign highest_discount_fold_display = highest_discount_rate_percent
+                        assign highest_discount_fold_modulo = highest_discount_fold_display | modulo: 10
+                        if highest_discount_fold_modulo == 0
+                          assign highest_discount_fold_display = highest_discount_fold_display | divided_by: 10
+                        endif
+                        assign highest_discount_promo_text = highest_discount_promo_text | append: ' 全單 '
+                        assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_fold_display
+                        assign highest_discount_promo_text = highest_discount_promo_text | append: '折'
+                      else
+                        assign highest_discount_amount_display = highest_discount_amount_cents | divided_by: 100
+                        assign highest_discount_promo_text = highest_discount_promo_text | append: ' 現折 '
+                        assign highest_discount_promo_text = highest_discount_promo_text | append: highest_discount_amount_display
+                      endif
+                      assign show_discount_promo = true
+                      if show_free_shipping_promo == false or free_shipping_threshold <= 0 or highest_discount_threshold < free_shipping_threshold
+                        assign discount_before_shipping = true
+                      endif
                     endif
                   -%}
 
                   <div class="cart-promo-status" aria-label="购物车优惠门槛">
                     <ul class="cart-promo-status__list">
-                      {%- if promo_eligible_total_cents >= gift_threshold -%}
+                      {%- if show_gift_promo -%}
                         <li class="cart-promo-status__item is-complete">
-                          <span class="cart-promo-status__text">滿 999 元即可獲贈精美禮品一份</span>
+                          <span class="cart-promo-status__text">滿 {{ gift_threshold | divided_by: 100 }} 元即可獲贈精美禮品一份</span>
                           <span class="cart-promo-status__icon is-complete"></span>
                         </li>
                       {%- endif -%}
-                      {%- if promo_eligible_total_cents >= free_shipping_threshold -%}
+                      {%- if show_discount_promo and discount_before_shipping -%}
+                        <li class="cart-promo-status__item is-complete">
+                          <span class="cart-promo-status__text">{{ highest_discount_promo_text }}</span>
+                          <span class="cart-promo-status__icon is-complete"></span>
+                        </li>
+                      {%- endif -%}
+                      {%- if show_free_shipping_promo -%}
                         <li class="cart-promo-status__item is-complete">
                           <span class="cart-promo-status__text">滿 {{ free_shipping_threshold | divided_by: 100 }} 免運費</span>
                           <span class="cart-promo-status__icon is-complete"></span>
                         </li>
                       {%- endif -%}
-                      {%- if highest_discount_promo_text != blank -%}
+                      {%- if show_discount_promo and discount_before_shipping == false -%}
                         <li class="cart-promo-status__item is-complete">
                           <span class="cart-promo-status__text">{{ highest_discount_promo_text }}</span>
                           <span class="cart-promo-status__icon is-complete"></span>
@@ -516,28 +1462,46 @@
                     </ul>
 
                     {%- liquid
-                      if promo_eligible_total_cents < gift_threshold
+                      if gift_threshold > 0 and promo_eligible_total_cents < gift_threshold
                         assign next_threshold = gift_threshold
                         assign remaining_cents = gift_threshold | minus: promo_eligible_total_cents
+                        assign next_discount_cents = 0
+                        assign next_discount_rate_percent = 0
+                        assign next_discount_type = ''
                         assign next_reward = 'gift'
-                      elsif promo_eligible_total_cents < free_shipping_threshold
-                        assign next_threshold = free_shipping_threshold
-                        assign remaining_cents = free_shipping_threshold | minus: promo_eligible_total_cents
-                        assign next_reward = 'shipping'
-                      elsif discount_300_threshold > 0 and promo_eligible_total_cents < discount_300_threshold
-                        assign next_threshold = discount_300_threshold
-                        assign remaining_cents = discount_300_threshold | minus: promo_eligible_total_cents
-                        assign next_discount_cents = discount_300_amount
-                      elsif discount_500_threshold > 0 and promo_eligible_total_cents < discount_500_threshold
-                        assign next_threshold = discount_500_threshold
-                        assign remaining_cents = discount_500_threshold | minus: promo_eligible_total_cents
-                        assign next_discount_cents = discount_500_amount
+                      endif
+                      if promo_eligible_total_cents < free_shipping_threshold
+                        if next_threshold == 0 or free_shipping_threshold < next_threshold
+                          assign next_threshold = free_shipping_threshold
+                          assign remaining_cents = free_shipping_threshold | minus: promo_eligible_total_cents
+                          assign next_discount_cents = 0
+                          assign next_discount_rate_percent = 0
+                          assign next_discount_type = ''
+                          assign next_reward = 'shipping'
+                        endif
+                      endif
+                      if upcoming_discount_threshold > 0
+                        if next_threshold == 0 or upcoming_discount_threshold < next_threshold
+                          assign next_threshold = upcoming_discount_threshold
+                          assign remaining_cents = upcoming_discount_threshold | minus: promo_eligible_total_cents
+                          assign next_discount_cents = upcoming_discount_amount_cents
+                          assign next_discount_rate_percent = upcoming_discount_rate_percent
+                          assign next_discount_type = upcoming_discount_type
+                          assign next_reward = ''
+                        endif
                       endif
                     -%}
 
                     <p class="cart-promo-status__next">
                       {%- if next_threshold > 0 -%}
-                        {%- if next_discount_cents > 0 -%}
+                        {%- if next_discount_type == 'percent' -%}
+                          {%- assign next_discount_fold_display = next_discount_rate_percent -%}
+                          {%- assign next_discount_fold_modulo = next_discount_fold_display | modulo: 10 -%}
+                          {%- if next_discount_fold_modulo == 0 -%}
+                            {%- assign next_discount_fold_display = next_discount_fold_display | divided_by: 10 -%}
+                          {%- endif -%}
+                          再消費<strong> {{ remaining_cents | money_with_currency }}</strong>，即可享<strong>全單 {{ next_discount_fold_display }}折</strong>
+                        {%- elsif next_discount_cents > 0 -%}
                           再消費<strong> {{ remaining_cents | money_with_currency }}</strong>，即可享<strong> {{ next_discount_cents | money_with_currency }}</strong>折扣
                         {%- elsif next_reward == 'gift' -%}
                           再消費<strong> {{ remaining_cents | money_with_currency }}</strong>，即可獲贈精美禮品一份
@@ -671,13 +1635,485 @@
                 </small> {% endcomment %}
               </div>
             {%- else -%}
+              {%- liquid
+                # Note: We no longer read from Cart Attributes to avoid flash of wrong content
+                # All shipping data is now loaded from localStorage by JavaScript
+                assign shipping_method = '7-11'
+                assign store_chain = ''
+                assign store_name = ''
+                assign store_code = ''
+                assign store_address = ''
+                assign store_phone = ''
+                assign store_city = ''
+                assign store_district = ''
+                assign store_road = ''
+                assign delivery_city = ''
+                assign delivery_district = ''
+                assign delivery_road = ''
+                assign delivery_detail = ''
+                assign delivery_address = ''
+                assign shipping_summary = ''
+                assign checkout_company = ''
+                assign checkout_address1 = ''
+                assign checkout_city = ''
+                assign checkout_province = ''
+                assign checkout_country = ''
+                assign has_selected_store = false
+                assign has_selected_delivery = false
+                assign shipping_detail_expanded = false
+              -%}
               <div class="cart__ctas cart__ctas--app" {{ block.shopify_attributes }}></div>
+                <div class="cart-shipping-selector" data-cart-shipping-selector>
+                  <h3 class="cart-shipping-selector__title">寄送方式</h3>
+                  <p class="cart-shipping-selector__subtitle">請選擇您首選的運輸方式</p>
+
+                  <div class="cart-shipping-selector__options" role="radiogroup" aria-label="寄送方式">
+                    <div
+                      class="cart-shipping-selector__option{% if shipping_method == '7-11' %} is-selected{% endif %}"
+                      data-shipping-option
+                      data-shipping-value="7-11"
+                    >
+                      <label class="cart-shipping-selector__label" for="CartShippingMethod711">
+                        <input
+                          id="CartShippingMethod711"
+                          class="visually-hidden"
+                          type="radio"
+                          name="attributes[Shipping method]"
+                          value="7-11"
+                          {% if shipping_method == '7-11' %}
+                            checked
+                          {% endif %}
+                          form="cart"
+                        >
+                        <span class="cart-shipping-selector__label-text">7-11 {{ 0 | money }}</span>
+                      </label>
+                      <button
+                        type="button"
+                        class="cart-shipping-selector__action"
+                        data-shipping-trigger
+                      >
+                        {% if shipping_method == '7-11' and has_selected_store %}
+                          更換 7-11 門市
+                        {% else %}
+                          +新增 7-11 地址
+                        {% endif %}
+                      </button>
+                    </div>
+
+                    <div
+                      class="cart-shipping-selector__option{% if shipping_method == '全家' %} is-selected{% endif %}"
+                      data-shipping-option
+                      data-shipping-value="全家"
+                    >
+                      <label class="cart-shipping-selector__label" for="CartShippingMethodFamilyMart">
+                        <input
+                          id="CartShippingMethodFamilyMart"
+                          class="visually-hidden"
+                          type="radio"
+                          name="attributes[Shipping method]"
+                          value="全家"
+                          {% if shipping_method == '全家' %}
+                            checked
+                          {% endif %}
+                          form="cart"
+                        >
+                        <span class="cart-shipping-selector__label-text">全家 {{ 0 | money }}</span>
+                      </label>
+                      <button
+                        type="button"
+                        class="cart-shipping-selector__action"
+                        data-shipping-trigger
+                      >
+                        {% if shipping_method == '全家' and has_selected_store %}
+                          更換 全家 門市
+                        {% else %}
+                          +新增 全家 地址
+                        {% endif %}
+                      </button>
+                    </div>
+
+                    <div
+                      class="cart-shipping-selector__option{% if shipping_method == '宅配' %} is-selected{% endif %}"
+                      data-shipping-option
+                      data-shipping-value="宅配"
+                    >
+                      <label class="cart-shipping-selector__label" for="CartShippingMethodHome">
+                        <input
+                          id="CartShippingMethodHome"
+                          class="visually-hidden"
+                          type="radio"
+                          name="attributes[Shipping method]"
+                          value="宅配"
+                          {% if shipping_method == '宅配' %}
+                            checked
+                          {% endif %}
+                          form="cart"
+                        >
+                        <span class="cart-shipping-selector__label-text">宅配 {{ 0 | money }}</span>
+                      </label>
+                      <button
+                        type="button"
+                        class="cart-shipping-selector__action"
+                        data-shipping-trigger
+                      >
+                        {% if shipping_method == '宅配' and has_selected_delivery %}
+                          更換宅配地址
+                        {% else %}
+                          +新增宅配地址
+                        {% endif %}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div
+                    class="cart-shipping-selector__detail"
+                    data-shipping-detail
+                    data-expanded="{% if shipping_detail_expanded %}true{% else %}false{% endif %}"
+                    {% unless shipping_detail_expanded %}
+                      hidden
+                    {% endunless %}
+                  >
+                    <div class="cart-shipping-selector__field" data-shipping-store-field>
+                      <div class="cart-shipping-selector__selected-card{% unless has_selected_store %} is-empty{% endunless %}" data-selected-store>
+                        <p class="cart-shipping-selector__selected-title" data-selected-store-title>
+                          {% if has_selected_store and store_name != blank %}
+                            {{ store_name }}
+                          {% elsif shipping_method == '全家' %}
+                            尚未選擇全家門市
+                          {% else %}
+                            尚未選擇 7-11 門市
+                          {% endif %}
+                        </p>
+                        <p class="cart-shipping-selector__selected-meta" data-selected-store-meta>
+                          {% if has_selected_store and store_code != blank %}
+                            門市編號 {{ store_code }}
+                            {% comment %} {% if store_phone != blank %} · {{ store_phone }}{% endif %} {% endcomment %}
+                          {% endif %}
+                        </p>
+                        <p class="cart-shipping-selector__selected-address" data-selected-store-address>
+                          {% if has_selected_store %}
+                            {{ store_address }}
+                          {% elsif shipping_method == '全家' %}
+                            點擊上方按鈕後，於右側視窗選擇全家門市。
+                          {% else %}
+                            點擊上方按鈕後，於右側視窗選擇 7-11 門市。
+                          {% endif %}
+                        </p>
+                      </div>
+                      <input
+                        type="hidden"
+                        name="attributes[Store chain]"
+                        value="{{ store_chain | escape }}"
+                        data-store-chain-input
+                        {% if shipping_method == '宅配' %}
+                          disabled
+                        {% endif %}
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="attributes[Store name]"
+                        value="{{ store_name | escape }}"
+                        data-store-name-input
+                        {% if shipping_method == '宅配' %}
+                          disabled
+                        {% endif %}
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="attributes[Store code]"
+                        value="{{ store_code | escape }}"
+                        data-store-code-input
+                        {% if shipping_method == '宅配' %}
+                          disabled
+                        {% endif %}
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="attributes[Store address]"
+                        value="{{ store_address | escape }}"
+                        data-store-address-input
+                        {% if shipping_method == '宅配' %}
+                          disabled
+                        {% endif %}
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="attributes[Store phone]"
+                        value="{{ store_phone | escape }}"
+                        data-store-phone-input
+                        {% if shipping_method == '宅配' %}
+                          disabled
+                        {% endif %}
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="attributes[Store city]"
+                        value="{{ store_city | escape }}"
+                        data-store-city-input
+                        {% if shipping_method == '宅配' %}
+                          disabled
+                        {% endif %}
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="attributes[Store district]"
+                        value="{{ store_district | escape }}"
+                        data-store-district-input
+                        {% if shipping_method == '宅配' %}
+                          disabled
+                        {% endif %}
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="attributes[Store road]"
+                        value="{{ store_road | escape }}"
+                        data-store-road-input
+                        {% if shipping_method == '宅配' %}
+                          disabled
+                        {% endif %}
+                        form="cart"
+                      >
+                    </div>
+
+                    <div
+                      class="cart-shipping-selector__home-field"
+                      data-shipping-home-field
+                      {% if shipping_method != '宅配' %}
+                        hidden
+                      {% endif %}
+                    >
+                      <div class="cart-shipping-selector__selected-card{% unless has_selected_delivery %} is-empty{% endunless %}" data-selected-home>
+                        <p class="cart-shipping-selector__selected-title" data-selected-home-title>
+                          {% if has_selected_delivery %}
+                            宅配地址
+                          {% else %}
+                            尚未選擇宅配地址
+                          {% endif %}
+                        </p>
+                        <p class="cart-shipping-selector__selected-meta" data-selected-home-meta>
+                          {% if has_selected_delivery %}
+                            {{ delivery_district }}{% if delivery_road != blank %} · {{ delivery_road }}{% endif %}
+                          {% endif %}
+                        </p>
+                        <p class="cart-shipping-selector__selected-address" data-selected-home-address>
+                          {% if delivery_address != blank %}
+                            {{ delivery_address }}
+                          {% else %}
+                            點擊上方按鈕後，於右側視窗逐級選擇宅配地址。
+                          {% endif %}
+                        </p>
+                      </div>
+                      <div class="field cart-shipping-selector__field">
+                        <input
+                          id="CartDeliveryDetail"
+                          class="field__input"
+                          type="text"
+                          name="attributes[Delivery detail]"
+                          value="{{ delivery_detail | escape }}"
+                          placeholder="請輸入門牌、樓層、房號等詳細地址"
+                          data-home-detail-input
+                          {% if shipping_method != '宅配' %}
+                            disabled
+                          {% endif %}
+                          form="cart"
+                        >
+                        <label class="field__label" for="CartDeliveryDetail">門牌詳細地址</label>
+                      </div>
+                      <input
+                        type="hidden"
+                        name="attributes[Delivery city]"
+                        value="{{ delivery_city | escape }}"
+                        data-delivery-city-input
+                        {% if shipping_method != '宅配' %}
+                          disabled
+                        {% endif %}
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="attributes[Delivery district]"
+                        value="{{ delivery_district | escape }}"
+                        data-delivery-district-input
+                        {% if shipping_method != '宅配' %}
+                          disabled
+                        {% endif %}
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="attributes[Delivery road]"
+                        value="{{ delivery_road | escape }}"
+                        data-delivery-road-input
+                        {% if shipping_method != '宅配' %}
+                          disabled
+                        {% endif %}
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="attributes[Delivery address]"
+                        value="{{ delivery_address | escape }}"
+                        data-delivery-address-input
+                        {% if shipping_method != '宅配' %}
+                          disabled
+                        {% endif %}
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="attributes[Shipping summary]"
+                        value="{{ shipping_summary | escape }}"
+                        data-shipping-summary-input
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="checkout[shipping_address][company]"
+                        value="{{ checkout_company | escape }}"
+                        data-checkout-company-input
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="checkout[shipping_address][address1]"
+                        value="{{ checkout_address1 | escape }}"
+                        data-checkout-address1-input
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="checkout[shipping_address][city]"
+                        value="{{ checkout_city | escape }}"
+                        data-checkout-city-input
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="checkout[shipping_address][province]"
+                        value="{{ checkout_province | escape }}"
+                        data-checkout-province-input
+                        form="cart"
+                      >
+                      <input
+                        type="hidden"
+                        name="checkout[shipping_address][country]"
+                        value="{{ checkout_country | escape }}"
+                        data-checkout-country-input
+                        form="cart"
+                      >
+                    </div>
+
+                    <p class="cart-shipping-selector__hint" data-shipping-hint>
+                      {% if shipping_method == '宅配' %}
+                        請先逐級選擇地址，再補充門牌、樓層等詳細資訊。
+                      {% else %}
+                        請先選擇門市；選定後會自動帶入門市名稱、編號與地址。
+                      {% endif %}
+                    </p>
+                  </div>
+
+                  <div
+                    class="cart-store-picker"
+                    data-store-picker
+                    data-store-picker-url="{{ 'cart-store-picker-data.json' | asset_url }}"
+                    aria-hidden="true"
+                  >
+                    <button
+                      type="button"
+                      class="cart-store-picker__overlay"
+                      data-store-picker-close
+                      aria-label="關閉門市選擇器"
+                    ></button>
+                    <aside
+                      class="cart-store-picker__panel"
+                      data-store-picker-panel
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="CartStorePickerTitle-{{ section.id }}"
+                      tabindex="-1"
+                    >
+                      <div class="cart-store-picker__header">
+                        <div class="cart-store-picker__header-main">
+                          <h4 class="cart-store-picker__title" id="CartStorePickerTitle-{{ section.id }}" data-store-picker-title>
+                            更換門市
+                          </h4>
+                          <p class="cart-store-picker__status" data-store-picker-status>正在準備門市資料...</p>
+                        </div>
+                        <button
+                          type="button"
+                          class="cart-store-picker__close"
+                          data-store-picker-close
+                          aria-label="關閉門市選擇器"
+                        >
+                          {%- render 'coca-icon', icon: 'close' -%}
+                        </button>
+                      </div>
+
+                      <div class="cart-store-picker__tabs" role="tablist" aria-label="門市搜尋方式">
+                        <button
+                          type="button"
+                          class="cart-store-picker__tab is-active"
+                          data-store-picker-tab-button="address"
+                          aria-selected="true"
+                        >
+                          地址搜尋
+                        </button>
+                        <button
+                          type="button"
+                          class="cart-store-picker__tab"
+                          data-store-picker-tab-button="name"
+                          aria-selected="false"
+                        >
+                          名稱搜尋
+                        </button>
+                        {% comment %} <button
+                          type="button"
+                          class="cart-store-picker__tab"
+                          data-store-picker-tab-button="code"
+                          aria-selected="false"
+                        >
+                          編號搜尋
+                        </button> {% endcomment %}
+                      </div>
+
+                      <div class="cart-store-picker__body">
+                        <div class="cart-store-picker__view" data-store-picker-view="address"></div>
+                        <div class="cart-store-picker__view" data-store-picker-view="name" hidden>
+                          <input
+                            type="search"
+                            class="cart-store-picker__search-input"
+                            placeholder="搜尋門市名稱或地址"
+                            data-store-picker-name-input
+                          >
+                        </div>
+                        <div class="cart-store-picker__view" data-store-picker-view="code" hidden>
+                          <input
+                            type="search"
+                            class="cart-store-picker__search-input"
+                            inputmode="numeric"
+                            placeholder="請輸入門市編號"
+                            data-store-picker-code-input
+                          >
+                        </div>
+                      </div>
+                    </aside>
+                  </div>
+                </div>
+
               <div class="cart__checkout-ctas">
                 <button
-                  type="submit"
+                  type="button"
                   id="checkout"
                   class="cart__checkout-button button"
                   name="checkout"
+                  data-checkout-button
                   {% if cart == empty %}
                     disabled
                   {% endif %}

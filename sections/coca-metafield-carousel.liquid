@@ -49,6 +49,8 @@
     endif
   endfor
 
+ 
+
   assign render_mode = ''
   if metafield_type == 'list.product_reference'
     assign render_mode = 'product_list'
@@ -117,8 +119,9 @@
       {%- for raw_item in metafield_value -%}
         {%- assign clean_handle = raw_item | strip -%}
         {%- if clean_handle != blank -%}
+          {%- assign related_product = blank -%}
           {%- assign related_product = all_products[clean_handle] -%}
-          {%- if related_product != blank and related_product.title != blank -%}
+          {%- if related_product != blank and related_product.title != blank and related_product.handle == clean_handle -%}
             {% if lazy_load == false and rendered_count >= 6 %}
               {% assign lazy_load = true %}
             {% endif %}
@@ -143,11 +146,13 @@
       {%- endfor -%}
 
     {%- when 'handle_list' -%}
-      {%- for handle in handle_list -%}
+      {%- for handle in handle_list limit: 11 -%}
+        
         {%- assign clean_handle = handle | strip -%}
         {%- if clean_handle != blank -%}
+          {%- assign related_product = blank -%}
           {%- assign related_product = all_products[clean_handle] -%}
-          {%- if related_product != blank and related_product.title != blank -%}
+          {%- if related_product != blank and related_product.title != blank and related_product.handle == clean_handle -%}
             {% if lazy_load == false and rendered_count >= 6 %}
               {% assign lazy_load = true %}
             {% endif %}

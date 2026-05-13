@@ -83,6 +83,17 @@ class CartDrawer extends HTMLElement {
       sectionElement.innerHTML = this.getSectionInnerHTML(parsedState.sections[section.id], section.selector);
     });
 
+    if (typeof parsedState.item_count !== 'undefined') {
+      if (typeof window.cocaUpdateCartCount === 'function') {
+        window.cocaUpdateCartCount(parsedState.item_count);
+      } else {
+        document.querySelectorAll('.coca-cart-count').forEach((el) => {
+          el.textContent = parsedState.item_count;
+          el.style.display = parsedState.item_count > 0 ? '' : 'none';
+        });
+      }
+    }
+
     setTimeout(() => {
       this.querySelector('#CartDrawer-Overlay').addEventListener('click', this.close.bind(this));
       this.open();
@@ -116,7 +127,7 @@ class CartDrawer extends HTMLElement {
 
 customElements.define('cart-drawer', CartDrawer);
 
-class CartDrawerItems extends CartItems {
+class CartDrawerItems extends window.CartItems {
   getSectionsToRender() {
     return [
       {

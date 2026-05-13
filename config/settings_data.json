@@ -127,8 +127,10 @@
     "show_cart_note": false,
     "cart_drawer_collection": "",
     "cart_color_scheme": "scheme-1",
-    "free_shipping_threshold": 1399,
-    "promo_rules": "2280-200, 3580-500",
+    "enable_gift_promo": false,
+    "gift_threshold": 999,
+    "free_shipping_threshold": 1580,
+    "promo_rules": "1280-100, 2580*0.9, 3880*0.85",
     "sections": {
       "main-password-header": {
         "type": "main-password-header",
@@ -152,7 +154,7 @@
       },
       "8218531531362863771": {
         "type": "shopify://apps/kite-discount-free-gift/blocks/app-embed/2c7302c4-455d-4078-a829-48563ba26089",
-        "disabled": false,
+        "disabled": true,
         "settings": {}
       }
     },

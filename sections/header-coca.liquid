@@ -108,9 +108,7 @@
       <!-- Cart Icon -->
       <a href="{{ routes.cart_url }}" class="coca-icon-btn coca-icon-btn--cart" aria-label="{{ 'templates.cart.cart' | t }}">
         {%- render 'coca-icon', icon: 'cart' -%}
-        {%- if cart.item_count > 0 -%}
-          <span class="coca-cart-count">{{ cart.item_count }}</span>
-        {%- endif -%}
+        <span class="coca-cart-count"{% if cart.item_count == 0 %} style="display:none"{% endif %}>{{ cart.item_count }}</span>
       </a>
     </div>
   </header>
@@ -145,9 +143,7 @@
       </a>
       <a href="{{ routes.cart_url }}" class="coca-icon-btn" aria-label="{{ 'templates.cart.cart' | t }}">
         {%- render 'coca-icon', icon: 'cart' -%}
-        {%- if cart.item_count > 0 -%}
-          <span class="coca-cart-count">{{ cart.item_count }}</span>
-        {%- endif -%}
+        <span class="coca-cart-count"{% if cart.item_count == 0 %} style="display:none"{% endif %}>{{ cart.item_count }}</span>
       </a>
     </div>
   </header>

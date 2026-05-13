@@ -1461,6 +1461,19 @@
         "content": "Progress bar settings"
       },
       {
+        "type": "checkbox",
+        "id": "enable_gift_promo",
+        "label": "Enable free gift promo",
+        "default": false
+      },
+      {
+        "type": "number",
+        "id": "gift_threshold",
+        "label": "Free gift threshold (in currency, e.g. 999)",
+        "default": 999,
+        "info": "Set the spend threshold required to show the free gift promo."
+      },
+      {
         "type": "number",
         "id": "free_shipping_threshold",
         "label": "Free shipping threshold (in currency, e.g. 1800)",

@@ -1071,6 +1071,7 @@
       pins: parseList('pins'),
       variants: parseList('variants', 'vaints'),
       additional: Boolean(params.get('additional')),
+      doubleup: String(params.get('doubleup') || '').trim() === '1',
     };
   }
 
@@ -1097,10 +1098,10 @@
   function cocaLogDuration(label, startTime, extra) {
     const duration = Math.round((performance.now() - startTime) * 100) / 100;
     if (extra && typeof extra === 'object') {
-      console.log(`[juli] ${label} took ${duration}ms`, extra);
+      {% comment %} console.log(`[juli] ${label} took ${duration}ms`, extra); {% endcomment %}
       return;
     }
-    console.log(`[juli] ${label} took ${duration}ms`);
+    {% comment %} console.log(`[juli] ${label} took ${duration}ms`); {% endcomment %}
   }
 
   async function cocaStorefrontRequest(query, variables) {
@@ -1213,6 +1214,26 @@
     return Array.from(grid.children).find((element) => {
       return element.classList && element.classList.contains('coca-product-item') && !element.dataset.pinSource;
     }) || null;
+  }
+
+  function cocaGetFirstPageDoubleUpHandles(originalGridHandles, lastPinnedHandle, usedHandles) {
+    const normalizedLastPinnedHandle = cocaNormalizeHandle(lastPinnedHandle);
+    if (!normalizedLastPinnedHandle || !Array.isArray(originalGridHandles) || !originalGridHandles.length) return [];
+
+    const lastPinnedIndex = originalGridHandles.lastIndexOf(normalizedLastPinnedHandle);
+    if (lastPinnedIndex === -1) return [];
+
+    const pairStartIndex = lastPinnedIndex % 2 === 0 ? lastPinnedIndex : lastPinnedIndex - 1;
+    const handles = [];
+
+    for (let index = pairStartIndex; index < pairStartIndex + 2 && index < originalGridHandles.length; index += 1) {
+      const handle = cocaNormalizeHandle(originalGridHandles[index]);
+      if (!handle) continue;
+      if (usedHandles && usedHandles.has(handle)) continue;
+      handles.push(handle);
+    }
+
+    return handles;
   }
 
   function cocaSetPinLoadingState(grid, isLoading) {
@@ -1705,6 +1726,10 @@
     cocaSetPinLoadingState(grid, true);
 
     try {
+      const originalGridHandles = Array.from(grid.querySelectorAll('.coca-product-item[data-handle]'))
+        .map((element) => cocaNormalizeHandle(element.dataset.handle))
+        .filter(Boolean);
+
       const needsStorefrontResolution = config.variants.length;
       if (needsStorefrontResolution && !COCA_STOREFRONT_TOKEN) {
         console.warn('Storefront API token is missing. Variant-based pins/additional items cannot be resolved.');
@@ -1767,6 +1792,62 @@
           requested: primaryItems.length,
           inserted: pinnedInsertedCount,
         });
+      }
+
+      if (config.doubleup) {
+        const doubleUpInsertStart = performance.now();
+        let doubleUpInsertedCount = 0;
+        try {
+          const lastPinnedItem = insertedPinnedItems[insertedPinnedItems.length - 1] || primaryItems[primaryItems.length - 1] || null;
+          const normalizedLastPinnedHandle = cocaNormalizeHandle(lastPinnedItem && lastPinnedItem.handle);
+          const lastPinnedIndex = normalizedLastPinnedHandle ? originalGridHandles.lastIndexOf(normalizedLastPinnedHandle) : -1;
+          let doubleUpHandles = cocaGetFirstPageDoubleUpHandles(
+            originalGridHandles,
+            lastPinnedItem && lastPinnedItem.handle,
+            usedHandles
+          );
+          if (!doubleUpHandles.length) {
+            const relatedHandle = await cocaGetAdditionalHandle(usedHandles, lastPinnedItem && lastPinnedItem.handle);
+            if (relatedHandle) doubleUpHandles = [relatedHandle];
+          }
+
+          for (const doubleUpHandle of doubleUpHandles) {
+            const card = await cocaMaterializePinnedCard(grid, {
+              key: `doubleup:${doubleUpHandle}`,
+              handle: doubleUpHandle,
+              variantId: '',
+              source: 'doubleup',
+            });
+
+            if (card) {
+              const doubleUpIndex = originalGridHandles.lastIndexOf(doubleUpHandle);
+              const shouldInsertBeforeLastPinned = lastPinnedIndex !== -1
+                && doubleUpIndex !== -1
+                && doubleUpIndex < lastPinnedIndex;
+              const lastPinnedElement = shouldInsertBeforeLastPinned
+                ? Array.from(grid.children).find((element) => {
+                    return element.classList
+                      && element.classList.contains('coca-product-item')
+                      && element.dataset.pinSource
+                      && cocaNormalizeHandle(element.dataset.handle) === normalizedLastPinnedHandle;
+                  }) || null
+                : null;
+              const currentAnchor = lastPinnedElement || cocaGetFirstUnpinnedGridItem(grid);
+              if (currentAnchor) {
+                grid.insertBefore(card, currentAnchor);
+              } else {
+                grid.appendChild(card);
+              }
+              usedHandles.add(doubleUpHandle);
+              doubleUpInsertedCount += 1;
+            }
+          }
+        } finally {
+          cocaLogDuration('doubleup insert', doubleUpInsertStart, {
+            requested: config.doubleup ? 1 : 0,
+            inserted: doubleUpInsertedCount,
+          });
+        }
       }
 
       if (config.additional) {
