@@ -1,0 +1,79 @@
+{%- comment -%}
+  Renders predictive search results for the predictive-search.js component.
+  Called via: /search/suggest?q=...&section_id=predictive-search
+{%- endcomment -%}
+
+{%- assign terms = predictive_search.terms | escape -%}
+{%- assign search_url = predictive_search.resources.results_url -%}
+
+<div id="shopify-section-predictive-search" class="predictive-search__results-wrapper">
+  {%- if predictive_search.results.size > 0 -%}
+    <div class="predictive-search__results" role="listbox">
+      {%- for resource in predictive_search.results -%}
+        {%- case resource.object_type -%}
+          {%- when 'product' -%}
+            <a href="{{ resource.url }}" class="predictive-search__item link link--text" role="option" tabindex="-1">
+              {%- if resource.featured_image != blank -%}
+                <div class="predictive-search__item-image">
+                  <img
+                    src="{{ resource.featured_image | image_url: width: 100 }}"
+                    alt="{{ resource.featured_image.alt | escape }}"
+                    width="50"
+                    height="{{ 50 | divided_by: resource.featured_image.aspect_ratio | ceil }}"
+                    loading="lazy"
+                  >
+                </div>
+              {%- endif -%}
+              <div class="predictive-search__item-content">
+                <span class="predictive-search__item-title">{{ resource.title }}</span>
+                {%- if resource.price != blank -%}
+                  <span class="predictive-search__item-price">
+                    {{ resource.price | money }}
+                  </span>
+                {%- endif -%}
+              </div>
+            </a>
+          {%- when 'article' -%}
+            <a href="{{ resource.url }}" class="predictive-search__item link link--text" role="option" tabindex="-1">
+              {%- if resource.image != blank -%}
+                <div class="predictive-search__item-image">
+                  <img
+                    src="{{ resource.image | image_url: width: 100 }}"
+                    alt="{{ resource.image.alt | escape }}"
+                    width="50"
+                    height="50"
+                    loading="lazy"
+                  >
+                </div>
+              {%- endif -%}
+              <div class="predictive-search__item-content">
+                <span class="predictive-search__item-title">{{ resource.title }}</span>
+              </div>
+            </a>
+          {%- when 'page' -%}
+            <a href="{{ resource.url }}" class="predictive-search__item link link--text" role="option" tabindex="-1">
+              <div class="predictive-search__item-content">
+                <span class="predictive-search__item-title">{{ resource.title }}</span>
+              </div>
+            </a>
+        {%- endcase -%}
+      {%- endfor -%}
+
+      <a href="{{ search_url }}" class="predictive-search__item predictive-search__item--term link link--text" role="option" tabindex="-1">
+        {{ 'templates.search.search_for' | t: terms: terms }}
+      </a>
+    </div>
+  {%- else -%}
+    <div class="predictive-search__results predictive-search__results--empty">
+      <p>{{ 'templates.search.no_results' | t: terms: terms }}</p>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Predictive search",
+  "tag": "section",
+  "class": "section"
+}
+{% endschema %}
